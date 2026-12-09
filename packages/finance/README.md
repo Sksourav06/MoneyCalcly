@@ -2,13 +2,31 @@
 
 A dependency-free calculation library built from ClearMoney Calcs' existing TypeScript formulas.
 
-This package is not yet published. Build and install the local tarball before using the examples.
+Install the public package on Node.js 22 or newer:
+
+```bash
+npm install @clearmoneycalcs/finance
+```
+
+[View on npm](https://www.npmjs.com/package/@clearmoneycalcs/finance).
+
+## CommonJS example
 
 ```js
 const { calculateMonthlyPayment, payoffWithPayment } = require("@clearmoneycalcs/finance");
 
 calculateMonthlyPayment(1200, 0, 12); // 100
 payoffWithPayment(1000, 12, 510); // two payments, 15 interest
+```
+
+## ESM and TypeScript example
+
+```ts
+import { calculateMonthlyPayment, amortizationSchedule } from "@clearmoneycalcs/finance";
+
+const payment = calculateMonthlyPayment(1200, 0, 12);
+const schedule = amortizationSchedule(1200, 0, 12);
+console.log(payment, schedule.at(-1)?.balance); // 100, 0
 ```
 
 Exports include fixed-rate loan payments and schedules, mortgage estimates, loan payoff comparisons, credit card payoff, debt plans, compound growth and savings goals. TypeScript declarations are included. Rates are annual percentages (6 means 6%); monetary values are in currency units, not cents. Loan schedules round monthly interest to cents; growth projections retain floating-point precision. Mortgage PMI assumptions are US-specific. Results are educational estimates, not financial advice. Invalid inputs may return null, NaN or an empty schedule depending on the function. Validate inputs and bound durations and amounts before accepting untrusted data.
