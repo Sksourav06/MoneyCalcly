@@ -1,0 +1,67 @@
+name: OpenSSF Criticality Score
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - ".github/workflows/criticality-score.yml"
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Install official CLI
+        run: go install github.com/ossf/criticality_score/v2/cmd/criticality_score@v2.0.4
+      - name: Collect default score
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p evidence
+          criticality_score -depsdev-disable -format=json -out=evidence/criticality.json https://github.com/Sksourav06/MoneyCalcly
+          python -m json.tool evidence/criticality.json
+          python - <<'PY'
+          import json, math, os
+          from datetime import datetime, timezone
+          with open("evidence/criticality.json") as f:
+              raw = json.load(f)
+          def scores(obj):
+              if isinstance(obj, dict):
+                  for k, v in obj.items():
+                      if k == "default_score":
+                          yield float(v)
+                      elif isinstance(v, (dict, list)):
+                          yield from scores(v)
+              elif isinstance(obj, list):
+                  for v in obj:
+                      yield from scores(v)
+          values = list(scores(raw))
+          if len(values) != 1 or not math.isfinite(values[0]) or not 0 <= values[0] <= 1:
+              raise SystemExit("No valid unique default score")
+          meta = {"score": values[0], "cli_version": "v2.0.4", "depsdev_enabled": False,
+                  "collected_at": datetime.now(timezone.utc).isoformat(), "run_id": os.environ["GITHUB_RUN_ID"]}
+          with open("evidence/metadata.json", "w") as f:
+              json.dump(meta, f, indent=2)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(f"Default score (deps.dev disabled): {values[0]}\n")
+          print("Verified default score (deps.dev disabled):", values[0])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: criticality-evidence
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: warn
