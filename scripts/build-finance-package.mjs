@@ -76,7 +76,7 @@ execFileSync(
 );
 cpSync(join(root, "packages/finance/smoke.cjs"), join(consumer, "smoke.cjs"));
 execFileSync(process.execPath, [join(consumer, "smoke.cjs")], { stdio: "inherit" });
-cpSync(join(root, "packages/finance/example.mts"), join(consumer, "example.mts"));
+cpSync(join(root, "packages/finance/example.mts.txt"), join(consumer, "example.mts"));
 execFileSync(
   process.execPath,
   [
