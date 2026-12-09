@@ -1,0 +1,46 @@
+name: Finance publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact unpublished package version
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm audit --audit-level=high
+      - name: Verify requested version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: node -e 'if (require("./packages/finance/package.json").version !== process.env.REQUESTED_VERSION) process.exit(1)'
+      - name: Build and test tarball
+        env:
+          FINANCE_TARBALL_PATH: ${{ runner.temp }}/finance.tgz
+        run: node scripts/build-finance-package.mjs
+      - name: Publish using npm trusted publishing
+        run: npm publish "$RUNNER_TEMP/finance.tgz" --access public --provenance
