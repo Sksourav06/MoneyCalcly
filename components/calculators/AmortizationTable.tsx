@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import type { AmortizationYear } from "@/lib/formulas/loan";
 import { formatCurrency } from "@/lib/utils/format";
 
@@ -21,6 +21,20 @@ export function AmortizationTable({
 }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const allOpen = years.length > 0 && open.size === years.length;
+  const openCount = open.size;
+  const regionId = useId();
+  const statusId = useId();
+  // aria-expanded is a boolean, so the expand-all button reports whether
+  // every year is open; the live status below states the exact count, which
+  // is what covers the partially-expanded state.
+  const expansionStatus =
+    years.length === 0
+      ? "No years to expand"
+      : allOpen
+        ? `All ${years.length} years expanded`
+        : openCount === 0
+          ? "No years expanded"
+          : `${openCount} of ${years.length} years expanded`;
 
   function toggle(year: number) {
     setOpen((prev) => {
@@ -56,11 +70,17 @@ export function AmortizationTable({
         <button
           type="button"
           onClick={() => setOpen(allOpen ? new Set() : new Set(years.map((y) => y.year)))}
+          aria-expanded={allOpen}
+          aria-controls={regionId}
+          aria-describedby={statusId}
           className="rounded-md px-2 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
         >
           {allOpen ? "Collapse all" : "Expand all"}
         </button>
       </div>
+      <p id={statusId} aria-live="polite" className="sr-only">
+        {expansionStatus}
+      </p>
       {csvFilename && (
         <button
           type="button"
@@ -74,6 +94,7 @@ export function AmortizationTable({
         Select a year to see each monthly payment split into principal and interest.
       </p>
       <div
+        id={regionId}
         className="mt-3 max-h-[32rem] overflow-auto rounded-xl border border-zinc-200"
         tabIndex={0}
         role="region"
