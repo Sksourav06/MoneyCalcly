@@ -4,6 +4,25 @@ Free educational personal-finance calculators and guides for loans, mortgages, c
 
 **Website:** https://clearmoneycalcs.com/
 
+## Finance npm package
+
+[![npm version](https://img.shields.io/npm/v/@clearmoneycalcs/finance)](https://www.npmjs.com/package/@clearmoneycalcs/finance)
+[![npm downloads](https://img.shields.io/npm/dm/@clearmoneycalcs/finance)](https://www.npmjs.com/package/@clearmoneycalcs/finance)
+
+Install the standalone calculation library (Node.js 22 or newer):
+
+```bash
+npm install @clearmoneycalcs/finance
+```
+
+```js
+import { calculateMonthlyPayment } from "@clearmoneycalcs/finance";
+
+console.log(calculateMonthlyPayment(1200, 0, 12)); // 100
+```
+
+See the [package documentation](packages/finance/README.md) for usage and limitations.
+
 ## Project purpose
 
 ClearMoney Calcs helps people explore financial scenarios with interactive calculators, worked examples and explanations. It is for education and planning, not individualized financial or tax advice.
