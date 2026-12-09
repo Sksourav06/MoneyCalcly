@@ -52,9 +52,18 @@ execFileSync(
   ],
   { cwd: work, stdio: "inherit" },
 );
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+// npm is a command shim on Windows; invoke its JavaScript CLI directly.
+const npmCli = process.env.npm_execpath;
+const npm = process.platform === "win32" ? process.execPath : "npm";
+const npmArgs =
+  process.platform === "win32"
+    ? [npmCli || join(process.execPath, "..", "node_modules", "npm", "bin", "npm-cli.js")]
+    : [];
 const packed = JSON.parse(
-  execFileSync(npm, ["pack", "--json", "--ignore-scripts"], { cwd: stage, encoding: "utf8" }),
+  execFileSync(npm, [...npmArgs, "pack", "--json", "--ignore-scripts"], {
+    cwd: stage,
+    encoding: "utf8",
+  }),
 );
 const tarball = resolve(stage, packed[0].filename);
 const consumer = join(work, "consumer");
@@ -62,9 +71,12 @@ mkdirSync(consumer);
 writeFileSync(join(consumer, "package.json"), '{"private":true}');
 execFileSync(
   npm,
-  ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", tarball],
+  [...npmArgs, "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", tarball],
   { cwd: consumer, stdio: "inherit" },
 );
 cpSync(join(root, "packages/finance/smoke.cjs"), join(consumer, "smoke.cjs"));
 execFileSync(process.execPath, [join(consumer, "smoke.cjs")], { stdio: "inherit" });
+if (process.env.FINANCE_TARBALL_PATH) {
+  cpSync(tarball, resolve(process.env.FINANCE_TARBALL_PATH));
+}
 console.log("Verified package tarball:", tarball);
