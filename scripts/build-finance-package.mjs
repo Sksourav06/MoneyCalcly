@@ -76,6 +76,22 @@ execFileSync(
 );
 cpSync(join(root, "packages/finance/smoke.cjs"), join(consumer, "smoke.cjs"));
 execFileSync(process.execPath, [join(consumer, "smoke.cjs")], { stdio: "inherit" });
+cpSync(join(root, "packages/finance/example.mts"), join(consumer, "example.mts"));
+execFileSync(
+  process.execPath,
+  [
+    join(root, "node_modules/typescript/bin/tsc"),
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "NodeNext",
+    join(consumer, "example.mts"),
+  ],
+  { cwd: consumer, stdio: "inherit" },
+);
+execFileSync(process.execPath, [join(consumer, "example.mjs")], { stdio: "inherit" });
 if (process.env.FINANCE_TARBALL_PATH) {
   cpSync(tarball, resolve(process.env.FINANCE_TARBALL_PATH));
 }
