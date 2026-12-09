@@ -58,7 +58,7 @@ jobs:
               f.write(f"Default score (deps.dev disabled): {values[0]}\n")
           print("Verified default score (deps.dev disabled):", values[0])
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: criticality-evidence
