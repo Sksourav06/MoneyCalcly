@@ -1,9 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  amortizationSchedule,
-  calculateMortgage,
-  compoundGrowth,
-} from "@clearmoneycalcs/finance";
+import { amortizationSchedule, calculateMortgage, compoundGrowth } from "@clearmoneycalcs/finance";
 
 const loan = amortizationSchedule(1200, 0, 12);
 assert.equal(loan.length, 12);
