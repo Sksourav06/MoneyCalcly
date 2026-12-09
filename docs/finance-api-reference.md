@@ -4,20 +4,20 @@ This guide covers common entry points in the finance package. For complete signa
 
 Rates are annual percentages (6 means 6%). Amounts are currency units. Validate finite inputs and cap durations before calling schedule-generating functions.
 
-| Function | Arguments | Result |
-| --- | --- | --- |
-| calculateMonthlyPayment | principal, annualRate, months | Monthly payment |
-| amortizationSchedule | principal, annualRate, months | Monthly rows |
-| yearlySummary | schedule | Annual groups |
-| totalInterest | principal, annualRate, months | Total interest |
-| calculateMortgage | MortgageInput | MortgageResult or null |
-| payoffWithPayment | balance, apr, payment | PayoffResult or null |
-| paymentForMonths | balance, apr, months | TargetPayoff or null |
-| planDebtPayoff | debts, extraPayment, strategy | DebtPlan or null |
-| compoundGrowth | CompoundGrowthInput | CompoundGrowthResult or null |
-| requiredMonthlySaving | SavingsGoalInput | SavingsGoalResult or null |
-| inflationImpact | amount, annualRate, years | InflationResult or null |
-| compareLoanPayoff | LoanPayoffInput | Comparison or null |
+| Function                | Arguments                     | Result                       |
+| ----------------------- | ----------------------------- | ---------------------------- |
+| calculateMonthlyPayment | principal, annualRate, months | Monthly payment              |
+| amortizationSchedule    | principal, annualRate, months | Monthly rows                 |
+| yearlySummary           | schedule                      | Annual groups                |
+| totalInterest           | principal, annualRate, months | Total interest               |
+| calculateMortgage       | MortgageInput                 | MortgageResult or null       |
+| payoffWithPayment       | balance, apr, payment         | PayoffResult or null         |
+| paymentForMonths        | balance, apr, months          | TargetPayoff or null         |
+| planDebtPayoff          | debts, extraPayment, strategy | DebtPlan or null             |
+| compoundGrowth          | CompoundGrowthInput           | CompoundGrowthResult or null |
+| requiredMonthlySaving   | SavingsGoalInput              | SavingsGoalResult or null    |
+| inflationImpact         | amount, annualRate, years     | InflationResult or null      |
+| compareLoanPayoff       | LoanPayoffInput               | Comparison or null           |
 
 Loan functions may return NaN or an empty schedule on invalid inputs. Debt payoff results have a status discriminator; check it before reading successful payoff fields. Mortgage downPayment is a cash amount, not a percentage. Growth contributions occur at month end. These are educational estimates, not financial advice.
 
