@@ -20,8 +20,9 @@ export function AmortizationTable({
   formatMoney?: (n: number) => string;
 }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
-  const allOpen = years.length > 0 && open.size === years.length;
-  const openCount = open.size;
+    // Count only years that still exist; open may keep ids from a longer schedule.
+    const openCount = years.filter((y) => open.has(y.year)).length;
+    const allOpen = years.length > 0 && openCount === years.length;
   const regionId = useId();
   const statusId = useId();
   // aria-expanded is a boolean, so the expand-all button reports whether
