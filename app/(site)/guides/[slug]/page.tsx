@@ -18,8 +18,11 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
   const article = getArticle((await params).slug);
   if (!article) return NOT_FOUND_METADATA;
   const path = articlePath(article.slug);
+  // Google cuts titles at about 60 characters; drop the " | ClearMoney Calcs" suffix when it
+  // would push a long headline past that, so the keywords stay visible in results.
+  const branded = `${article.title} | ${SITE_NAME}`;
   return {
-    title: article.title,
+    title: branded.length > 60 ? { absolute: article.title } : article.title,
     description: article.description,
     alternates: { canonical: path },
     openGraph: {
