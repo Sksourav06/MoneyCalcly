@@ -1,15 +1,22 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { GA_ID } from "./lib/analytics";
 
-// Static App Router pages use inline bootstrap scripts. Same-origin resources remain available
-// while this release blocks third-party scripts, pixels, frames and collection requests.
+// Static App Router pages use inline bootstrap scripts. Everything else is same-origin, except the
+// Google tag hosts, allowed only when GA4 is on (GA_ID passes the gate in lib/analytics.ts).
+// Hosts: https://developers.google.com/tag-platform/security/guides/csp
+const gaScript = GA_ID ? " https://*.googletagmanager.com" : "";
+const gaImg = GA_ID ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
+const gaConnect = GA_ID
+  ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com"
+  : "";
 const firstPartyPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${gaScript}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${gaImg}`,
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${gaConnect}`,
   "frame-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",

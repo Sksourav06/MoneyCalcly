@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { Analytics } from "@/components/analytics/Analytics";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { ADSENSE_CLIENT } from "@/lib/ads";
+import { GA_ID } from "@/lib/analytics";
 
-// Site chrome and the persisted tracking choice. Third-party execution is paused in V4.
+// Site chrome and analytics. GA4 loads only when GA_ID passes the gate in lib/analytics.ts
+// (GA4_VERIFIED_STREAM_ID set in Vercel, see docs/ga4-privacy.md); otherwise nothing loads.
 export const metadata: Metadata = {
   // Publisher verification is independent of advertising delivery.
   other: {
@@ -19,7 +21,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     <>
       <SiteChrome>{children}</SiteChrome>
       <Suspense fallback={null}>
-        <Analytics />
+        <Analytics gaId={GA_ID} />
       </Suspense>
     </>
   );
