@@ -8,9 +8,16 @@ function latest(dates: string[]): Date {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  // The home page lists the newest tools and guides, and each category page lists its tools,
+  // so their lastmod is the newest date among what they show.
+  const toolDates = tools.map((t) => t.updated);
+  const articleDates = getArticles().map((a) => a.updated);
   return [
-    { url: absoluteUrl("/") },
-    ...getActiveCategories().map((c) => ({ url: absoluteUrl(categoryPath(c.slug)) })),
+    { url: absoluteUrl("/"), lastModified: latest([...toolDates, ...articleDates]) },
+    ...getActiveCategories().map((c) => ({
+      url: absoluteUrl(categoryPath(c.slug)),
+      lastModified: latest(tools.filter((t) => t.category === c.slug).map((t) => t.updated)),
+    })),
     ...tools.map((t) => ({
       url: absoluteUrl(toolPath(t)),
       lastModified: new Date(t.updated),
@@ -21,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     {
       url: absoluteUrl(GUIDES_PATH),
-      lastModified: latest(getArticles().map((a) => a.updated)),
+      lastModified: latest(articleDates),
     },
     ...getArticles().map((a) => ({
       url: absoluteUrl(articlePath(a.slug)),
