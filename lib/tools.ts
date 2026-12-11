@@ -501,7 +501,7 @@ export const tools: readonly Tool[] = [
     methodology:
       "Uses the 2026/27 Income Tax bands for England, Wales and Northern Ireland or Scotland, employee National Insurance and student loan thresholds from gov.uk (checked 1 November 2026). Pension is deducted before tax (net pay arrangement). Figures are yearly; payroll works per pay period, so payslips can differ slightly.",
     country: "UK",
-    updated: "2026-11-01",
+    updated: "2026-12-11",
   },
   {
     slug: "paycheck-calculator",
@@ -518,9 +518,10 @@ export const tools: readonly Tool[] = [
       "w-4",
       "withholding",
     ],
-    metaTitle: "U.S. Paycheck Calculator 2026 After Tax",
+    metaTitle: "Salary Paycheck Calculator 2026: US Take-Home Pay",
+    absoluteMetaTitle: true,
     description:
-      "Estimate 2026 U.S. take-home pay after federal income tax, Social Security, Medicare and pre-tax deductions. Add taxes for one of eight supported states.",
+      "Free salary and hourly paycheck calculator for 2026. Estimate U.S. take-home pay after federal tax, Social Security, Medicare and state tax in 8 states.",
     intro:
       "Estimate 2026 take-home pay from a regular U.S. employee paycheck. Enter gross pay, pay frequency, filing status and pre-tax deductions. Choose a supported state to include state taxes or use the federal-only estimate.",
     methodology:
