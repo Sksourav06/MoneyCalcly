@@ -303,6 +303,27 @@ describe("guide worked examples match the calculators", () => {
       fmt(t.incomeTax, 0),
       fmt(t.nationalInsurance),
     );
+    // "Take-home pay on common UK salaries" table: England, 1257L, no pension or student loan.
+    for (const salary of [
+      20_000, 25_000, 30_000, 40_000, 48_000, 50_000, 60_000, 70_000, 80_000, 100_000,
+    ]) {
+      const r = takeHomePay({
+        grossSalary: salary,
+        region: "ruk",
+        pensionPercent: 0,
+        studentLoan: "none",
+        taxCode: "1257L",
+      })!;
+      expectInGuide(
+        "take-home-pay-calculator-uk",
+        `| £${fmt(salary, 0)}`,
+        `£${fmt(r.incomeTax)}`,
+        `£${fmt(r.nationalInsurance)}`,
+        `£${fmt(r.takeHome)}`,
+        `£${fmt(r.takeHome / 12)}`,
+        `£${fmt(r.takeHome / 52)}`,
+      );
+    }
   });
 
   it("mortgage-calculator-uk: payments by mortgage size (example rates, 25 years)", () => {
