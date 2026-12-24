@@ -489,9 +489,13 @@ describe("2027 tax year", () => {
     const m = y("new-york", { annualGross: 150_000, filing: "married", k401Percent: 10 });
     expect(m.annual.stateIncomeTax).toBe(7_100.18);
     expect(payroll(m, "NY Paid Family Leave")).toBe(451.81);
-    // NYC and Yonkers are unchanged; Yonkers is 16.75% of the (lower) 2027 state tax
+    // NYC is unchanged. Yonkers (revised NYS-50-T-Y, 1/27) is 16.75% of the lower 2027 state tax:
+    // 16.75% × $3,418.10 = $572.53, against 16.75% of the 2026 state tax in 2026.
     expect(y("new-york", { annualGross: 75_000, localId: "nyc" }).annual.localTax).toBe(2_661);
     expect(y("new-york", { annualGross: 75_000, localId: "yonkers" }).annual.localTax).toBe(572.53);
+    expect(run("new-york", { annualGross: 75_000, localId: "yonkers" }).annual.localTax).not.toBe(
+      572.53,
+    );
   });
 
   it("states without published 2027 rules keep their 2026 figures and say so", () => {

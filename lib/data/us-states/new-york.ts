@@ -36,8 +36,11 @@ const MARRIED: ScheduleRow[] = [
 ];
 
 // 2027: NYS-50-T-NYS (1/27), Method II annual schedules (rates cut under Chapter 59 of the Laws of
-// 2025, Part A); Table A allowances and Method III unchanged. NYC (1/27) and Yonkers (1/27, 16.75%)
-// are the same as 2026. PFL: paidfamilyleave.ny.gov/2027, 0.452% up to $451.81. Checked 2026-12-24.
+// 2025, Part A); Table A allowances and Method III unchanged. NYC (1/27) is the same as 2026.
+// Yonkers (NYS-50-T-Y, revised 1/27): resident tax is still 16.75% of the NYS amount, so it follows
+// the lower 2027 NYS rates (the "yonkers" local tax applies its rate to the chosen year's state tax);
+// only the 0.50% nonresident earnings tax is unchanged. PFL: paidfamilyleave.ny.gov/2027, 0.452% up
+// to $451.81. Checked 2026-12-24; Yonkers re-checked 2026-12-25.
 const LOW_ROWS_2027: ScheduleRow[] = [
   { over: 0, rate: 0.038, base: 0 },
   { over: 8_500, rate: 0.043, base: 323 },
@@ -112,6 +115,7 @@ export const newYork: UsState = {
     notes: [
       "New York income tax uses the 2027 NYS-50-T exact calculation method with 0 dependent exemptions; head of household uses the single table, as New York withholding does. The 2027 rates are lower than 2026 in the lower brackets.",
       "Disability insurance is 0.5% of wages up to $0.60 a week. Paid Family Leave is 0.452% of gross wages up to $451.81 a year in 2027. Some employers pay the disability share themselves.",
+      "Yonkers resident tax is withheld at 16.75% of the 2027 New York State amount (revised NYS-50-T-Y, 1/27), so it falls with the state rates. The 0.50% earnings tax for nonresidents who work in Yonkers is unchanged and not included.",
     ],
     sources: [
       {
@@ -128,7 +132,7 @@ export const newYork: UsState = {
       },
       { label: "NY Paid Family Leave: 2027 updates", url: "https://paidfamilyleave.ny.gov/2027" },
     ],
-    lastChecked: "2026-12-24",
+    lastChecked: "2026-12-25",
   },
   localTaxes: [
     {

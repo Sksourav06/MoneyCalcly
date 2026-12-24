@@ -542,7 +542,7 @@ export const paycheckStates = [
   { slug: "california", name: "California", updated: "2026-12-24" },
   { slug: "texas", name: "Texas", updated: "2026-12-24" },
   { slug: "florida", name: "Florida", updated: "2026-12-24" },
-  { slug: "new-york", name: "New York", updated: "2026-12-24" },
+  { slug: "new-york", name: "New York", updated: "2026-12-25" },
   { slug: "pennsylvania", name: "Pennsylvania", updated: "2026-12-24" },
   { slug: "illinois", name: "Illinois", updated: "2026-12-24" },
   { slug: "ohio", name: "Ohio", updated: "2026-12-24" },

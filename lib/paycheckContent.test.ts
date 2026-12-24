@@ -142,6 +142,12 @@ describe("paycheck worked examples match the formula", () => {
       fmt(r27.annual.statePayrollTaxes.find((p) => p.label === "NY Paid Family Leave")!.amount),
     );
     expect(r27.annual.localTax).toBe(r26.annual.localTax);
+    // Yonkers follows the year's state tax.
+    const yk = (year: 2026 | 2027) =>
+      calculatePaycheck({ ...base, localId: "yonkers", year })!.annual.localTax;
+    expect(text).toContain(fmt(yk(2026)));
+    expect(text).toContain(fmt(yk(2027)));
+    expect(yk(2027)).toBe(Math.round(r27.annual.stateIncomeTax * 0.1675 * 100) / 100);
   });
 
   it("hub guide example", () => {
