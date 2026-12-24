@@ -81,7 +81,7 @@ export default async function ArticlePage({ params }: PageProps<"/guides/[slug]"
       <div className="container-page py-12">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
           <div id="guide" className="max-w-3xl min-w-0">
-            <CalculatorCta article={article} />
+            {!article.ownCalculator && <CalculatorCta article={article} />}
             <article className="prose-content">
               <Content />
             </article>

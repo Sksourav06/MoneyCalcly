@@ -29,6 +29,8 @@ export interface Article {
   category: string;
   /** Tool slugs; the first is the main call to action. */
   relatedCalculators: string[];
+  /** The article has its own calculator near the top, so the calculator card shows only at the end. */
+  ownCalculator: boolean;
 }
 
 /** Parses the simple `key: value` frontmatter used by articles (values may be `[a, b]` lists). */
@@ -68,6 +70,7 @@ function toArticle(slug: string, fm: Record<string, string | string[]>): Article
     updated: str("updated"),
     category: str("category"),
     relatedCalculators,
+    ownCalculator: fm.ownCalculator === "true",
   };
 }
 

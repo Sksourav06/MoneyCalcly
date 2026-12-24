@@ -14,6 +14,37 @@ export interface SiteUpdate {
 
 export const UPDATES: SiteUpdate[] = [
   {
+    date: "2026-12-24",
+    title: "Paycheck and raise calculators now cover the 2027 tax year",
+    summary:
+      "Choose 2026 or 2027 in the paycheck and raise calculators. 2027 uses the IRS's new brackets and standard deduction, the $192,300 Social Security wage base and the $25,500 401(k) limit, plus 2027 withholding for California, Illinois and Pennsylvania. States that haven't published 2027 tables yet keep their 2026 figures, and the result says so.",
+    links: [
+      ["Paycheck calculator", "/salary/paycheck-calculator"],
+      ["Raise calculator", "/salary/raise-calculator"],
+    ],
+  },
+  {
+    date: "2026-12-24",
+    title: "See a raise after taxes",
+    summary:
+      "The raise calculator can now show the increase in take-home pay as well as before tax, using federal tax, Social Security, Medicare and your state's withholding, with tables for common raises.",
+    links: [["Raise calculator", "/salary/raise-calculator"]],
+  },
+  {
+    date: "2026-12-24",
+    title: "2027 Social Security COLA calculator",
+    summary:
+      "Enter your monthly benefit to see your 2027 check after the 3.6% COLA, with or without the $209.40 Medicare Part B premium, rounded the way the SSA does it.",
+    links: [["2027 COLA calculator", "/guides/social-security-cola-2027"]],
+  },
+  {
+    date: "2026-12-24",
+    title: "Optional credit link in the embed code",
+    summary:
+      'When you embed one of our calculators on your site, the code can now include a small "Calculator by ClearMoney Calcs" link (nofollow). It\'s optional: untick it before copying the code.',
+    links: [["Raise calculator (Embed this calculator)", "/salary/raise-calculator"]],
+  },
+  {
     date: "2026-11-17",
     title: "Three guides to 2027's new tax and retirement figures",
     summary:

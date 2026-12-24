@@ -70,7 +70,7 @@ export const STATIC_PAGES = {
   "/contact": "2026-11-17",
   "/privacy-policy": "2026-12-05",
   "/terms": "2026-11-01",
-  "/updates": "2026-11-17",
+  "/updates": "2026-12-24",
 } as const;
 
 export type StaticPagePath = keyof typeof STATIC_PAGES;

@@ -73,6 +73,17 @@ describe("guides (content/guides/articles)", () => {
     });
   }
 
+  it("ownCalculator is set only where the article embeds its own calculator", () => {
+    for (const a of getArticles()) {
+      if (!a.ownCalculator) continue;
+      const src = readFileSync(join(ARTICLES_DIR, `${a.slug}.mdx`), "utf8");
+      expect(src, a.slug).toContain(`from "@/components/calculators/`);
+    }
+    expect(getArticles().find((a) => a.slug === "social-security-cola-2027")?.ownCalculator).toBe(
+      true,
+    );
+  });
+
   it("appears on its calculators' pages", () => {
     expect(articlesForTool("car-loan-calculator").map((a) => a.slug)).toContain(
       "how-much-car-can-i-afford",
