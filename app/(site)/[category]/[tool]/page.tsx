@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ads/AdSlot";
-import { calculators } from "@/components/calculators";
+import { hasCalculator } from "@/components/calculators";
+import { ToolCalculator } from "@/components/calculators/ToolCalculator";
 import { EmbedButton } from "@/components/calculators/EmbedButton";
 import { FaqList, faqJsonLd } from "@/components/layout/FaqList";
 import { toolExtras } from "@/components/tool-extras";
@@ -56,11 +57,10 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
   const category = getCategory(categorySlug);
   if (!tool || !category) notFound();
 
-  const Calculator = calculators[tool.slug];
   const Extra = toolExtras[tool.slug];
   const loadGuide = guides[tool.slug];
   // Fail the build loudly rather than ship a half-empty tool page.
-  if (!Calculator || !loadGuide) {
+  if (!hasCalculator(tool.slug) || !loadGuide) {
     throw new Error(
       `Tool "${tool.slug}" needs a calculator and a guide (see CLAUDE.md checklist).`,
     );
@@ -126,7 +126,7 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
       <div className="container-page">
         {/* 3. Calculator */}
         <div className="-mt-4 sm:-mt-6">
-          <Calculator />
+          <ToolCalculator slug={tool.slug} />
         </div>
         <p className="mt-4 flex items-start gap-1.5 text-xs leading-5 text-zinc-500">
           <Icon name="info" className="mt-0.5 size-3.5 shrink-0" />

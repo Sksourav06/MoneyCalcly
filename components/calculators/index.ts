@@ -1,79 +1,36 @@
-import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+// Tool slugs that have a calculator. Server-safe: pages check this list, then render
+// <ToolCalculator slug=… /> (ToolCalculator.tsx), which loads only that calculator's code.
+export const CALCULATOR_SLUGS = [
+  "loan-calculator",
+  "loan-payoff-calculator",
+  "mortgage-calculator",
+  "car-loan-calculator",
+  "compound-interest-calculator",
+  "savings-goal-calculator",
+  "inflation-calculator",
+  "salary-to-hourly-calculator",
+  "hourly-to-salary-calculator",
+  "overtime-calculator",
+  "raise-calculator",
+  "credit-card-payoff-calculator",
+  "debt-snowball-calculator",
+  "personal-loan-calculator",
+  "student-loan-calculator",
+  "rent-vs-buy-calculator",
+  "401k-calculator",
+  "rrsp-calculator",
+  "car-loan-calculator-canada",
+  "mortgage-calculator-uk",
+  "take-home-pay-calculator-uk",
+  "paycheck-calculator",
+  "first-time-buyer-mortgage-calculator-uk",
+  "remortgage-calculator-uk",
+  "mortgage-overpayment-calculator-uk",
+  "mortgage-payoff-calculator",
+] as const;
 
-// One calculator per tool slug. next/dynamic keeps SSR but splits each calculator into its own
-// chunk, so a tool page only ships the JavaScript for its own calculator.
-export const calculators: Record<string, ComponentType> = {
-  "loan-calculator": dynamic(() => import("./LoanCalculator").then((m) => m.LoanCalculator)),
-  "loan-payoff-calculator": dynamic(() =>
-    import("./LoanPayoffCalculator").then((m) => m.LoanPayoffCalculator),
-  ),
-  "mortgage-calculator": dynamic(() =>
-    import("./MortgageCalculator").then((m) => m.MortgageCalculator),
-  ),
-  "car-loan-calculator": dynamic(() =>
-    import("./CarLoanCalculator").then((m) => m.CarLoanCalculator),
-  ),
-  "compound-interest-calculator": dynamic(() =>
-    import("./CompoundInterestCalculator").then((m) => m.CompoundInterestCalculator),
-  ),
-  "savings-goal-calculator": dynamic(() =>
-    import("./SavingsGoalCalculator").then((m) => m.SavingsGoalCalculator),
-  ),
-  "inflation-calculator": dynamic(() =>
-    import("./InflationCalculator").then((m) => m.InflationCalculator),
-  ),
-  "salary-to-hourly-calculator": dynamic(() =>
-    import("./PayConverterCalculator").then((m) => m.SalaryToHourlyCalculator),
-  ),
-  "hourly-to-salary-calculator": dynamic(() =>
-    import("./PayConverterCalculator").then((m) => m.HourlyToSalaryCalculator),
-  ),
-  "overtime-calculator": dynamic(() =>
-    import("./OvertimeCalculator").then((m) => m.OvertimeCalculator),
-  ),
-  "raise-calculator": dynamic(() => import("./RaiseCalculator").then((m) => m.RaiseCalculator)),
-  "credit-card-payoff-calculator": dynamic(() =>
-    import("./CreditCardPayoffCalculator").then((m) => m.CreditCardPayoffCalculator),
-  ),
-  "debt-snowball-calculator": dynamic(() =>
-    import("./DebtSnowballCalculator").then((m) => m.DebtSnowballCalculator),
-  ),
-  "personal-loan-calculator": dynamic(() =>
-    import("./PersonalLoanCalculator").then((m) => m.PersonalLoanCalculator),
-  ),
-  "student-loan-calculator": dynamic(() =>
-    import("./StudentLoanCalculator").then((m) => m.StudentLoanCalculator),
-  ),
-  "rent-vs-buy-calculator": dynamic(() =>
-    import("./RentVsBuyCalculator").then((m) => m.RentVsBuyCalculator),
-  ),
-  "401k-calculator": dynamic(() =>
-    import("./FourOhOneKCalculator").then((m) => m.FourOhOneKCalculator),
-  ),
-  "rrsp-calculator": dynamic(() => import("./RrspCalculator").then((m) => m.RrspCalculator)),
-  "car-loan-calculator-canada": dynamic(() =>
-    import("./CarLoanCanadaCalculator").then((m) => m.CarLoanCanadaCalculator),
-  ),
-  "mortgage-calculator-uk": dynamic(() =>
-    import("./UkMortgageCalculator").then((m) => m.UkMortgageCalculator),
-  ),
-  "take-home-pay-calculator-uk": dynamic(() =>
-    import("./TakeHomePayUkCalculator").then((m) => m.TakeHomePayUkCalculator),
-  ),
-  "paycheck-calculator": dynamic(() =>
-    import("./PaycheckCalculator").then((m) => m.PaycheckCalculator),
-  ),
-  "first-time-buyer-mortgage-calculator-uk": dynamic(() =>
-    import("./FirstTimeBuyerUkCalculator").then((m) => m.FirstTimeBuyerUkCalculator),
-  ),
-  "remortgage-calculator-uk": dynamic(() =>
-    import("./RemortgageUkCalculator").then((m) => m.RemortgageUkCalculator),
-  ),
-  "mortgage-overpayment-calculator-uk": dynamic(() =>
-    import("./OverpaymentUkCalculator").then((m) => m.OverpaymentUkCalculator),
-  ),
-  "mortgage-payoff-calculator": dynamic(() =>
-    import("./MortgagePayoffCalculator").then((m) => m.MortgagePayoffCalculator),
-  ),
-};
+export type CalculatorSlug = (typeof CALCULATOR_SLUGS)[number];
+
+export function hasCalculator(slug: string): slug is CalculatorSlug {
+  return (CALCULATOR_SLUGS as readonly string[]).includes(slug);
+}
