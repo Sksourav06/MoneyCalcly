@@ -193,6 +193,19 @@ describe("guide worked examples match the calculators", () => {
       `${r.months} months`,
       fmt(paymentForMonths(6_000, 22.99, 24)!.monthlyPayment),
     );
+    // Closed-form months formula agrees with the month-by-month schedule.
+    const rate = 0.2299 / 12;
+    const ratio = (rate * 6_000) / 200;
+    const n = -Math.log(1 - ratio) / Math.log(1 + rate);
+    expect(Math.ceil(n)).toBe(r.months);
+    expectInGuide(
+      "credit-card-payoff-calculator",
+      `= ${ratio.toFixed(5)}`,
+      `**${n.toFixed(2)}**`,
+      `**${r.months}th** month`,
+      `${(-Math.log(1 - ratio)).toFixed(5)} ÷ ${Math.log(1 + rate).toFixed(6)}`,
+      `**$${fmt((6_000 * rate) / (1 - (1 + rate) ** -24))}** a month`,
+    );
   });
 
   it("debt snowball vs avalanche", () => {

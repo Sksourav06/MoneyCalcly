@@ -41,6 +41,12 @@ export const faqs = [
 
 The results show the totals and a year-by-year schedule. Open any year to see each payment split between interest and balance.
 
+<Callout type="tip" title="Paying off more than one card?">
+
+This calculator handles one balance at a time. To plan several cards together, use the [debt snowball calculator](/debt/debt-snowball-calculator): enter each card's balance, APR and minimum payment plus one monthly budget, and it shows when each card is paid off and how much interest the snowball (smallest balance first) and avalanche (highest APR first) orders cost.
+
+</Callout>
+
 ## Credit card payoff formula
 
 Each month, interest is charged on what you still owe, and your payment covers that interest first. Only the rest of the payment reduces your balance.
@@ -66,6 +72,24 @@ The process repeats until the balance reaches zero. The final payment includes t
 </Callout>
 
 As the balance falls, less of each payment goes to interest and more goes to the balance, so progress speeds up in the later months.
+
+### Formula for the number of months and the payment
+
+Repeating the monthly step gives two shortcut formulas, the same ones behind standard loan math. With **B** the balance, **P** the monthly payment, **r** the monthly rate (APR ÷ 12) and **n** the number of months:
+
+<Callout type="formula" title="Credit card payoff time and payment">
+
+- **Months to pay off**: n = −ln(1 − r × B ÷ P) ÷ ln(1 + r), rounded up to a whole month
+- **Payment to clear it in n months**: P = B × r ÷ (1 − (1 + r)^−n)
+
+The first formula only works when P is larger than r × B, the first month's interest. Otherwise the balance never falls.
+
+</Callout>
+
+For the example above, r = 0.2299 ÷ 12 = 0.019158 and r × B ÷ P = 0.57475:
+
+- n = −ln(1 − 0.57475) ÷ ln(1.019158) = 0.85508 ÷ 0.018977 = **45.06**, so the card is paid off in the **46th** month, the same as the schedule
+- To clear the same $6,000 in 24 months: P = $6,000 × 0.019158 ÷ (1 − 1.019158^−24) = **$314.21** a month
 
 ## Monthly payments for $3,000, $5,000, and $10,000
 
@@ -125,7 +149,7 @@ For a $5,000 balance at 24% APR and a $300 end-of-month payment, use `=NPER(24%/
 
 ## Paying off more than one card
 
-If you have balances on several cards, keep paying at least the minimum on every card so you avoid late fees, then put any extra money toward one card at a time. Paying the highest APR first saves the most interest; paying the smallest balance first gives quicker wins. The [debt snowball calculator](/debt/debt-snowball-calculator) compares both with your own balances and rates.
+If you have balances on several cards, keep paying at least the minimum on every card so you avoid late fees, then put any extra money toward one card at a time. Paying the highest APR first saves the most interest; paying the smallest balance first gives quicker wins. The [debt snowball calculator](/debt/debt-snowball-calculator) compares both with your own balances and rates, and its guide works through a three-debt example.
 
 ## How paying down a card affects your credit
 

@@ -272,7 +272,7 @@ export const tools: readonly Tool[] = [
       "Enter your card balance and APR, then either a fixed monthly payment to see when you'll be debt-free, or a number of months to see the payment you need. If a payment can't keep up with the interest, the calculator tells you.",
     methodology:
       "Each month, the estimate charges one-twelfth of the annual rate on the remaining balance, rounded to the cent. It assumes a fixed APR and no new purchases or fees. Issuers may calculate interest daily.",
-    updated: "2026-12-06",
+    updated: "2026-12-24"
   },
   {
     slug: "debt-snowball-calculator",
