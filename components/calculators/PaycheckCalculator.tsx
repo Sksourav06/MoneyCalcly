@@ -5,17 +5,19 @@ import { DataTable } from "@/components/ui/DataTable";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { Select } from "@/components/ui/Select";
-import { FEDERAL_TAX_YEAR, FILING_STATUSES, US_401K } from "@/lib/data/us-federal-tax";
+import { FEDERAL_BY_YEAR, FILING_STATUSES, type TaxYear } from "@/lib/data/us-federal-tax";
 import { getUsState, US_STATES, type UsState } from "@/lib/data/us-states";
 import {
   calculatePaycheck,
   PAY_FREQUENCIES,
+  stateRulesFor,
   type PaycheckAmounts,
   type PayFrequency,
 } from "@/lib/formulas/paycheck";
 import { formatCurrency } from "@/lib/utils/format";
 import { defaultValues, type ParamValues } from "@/lib/utils/searchParams";
 import { CalculatorShell, inRange } from "./CalculatorShell";
+import { TAX_YEAR_SCHEMA, TaxYearSelect, stateYearNote } from "./TaxYear";
 import { useUrlState } from "./useUrlState";
 
 const LIMITS = {
@@ -38,6 +40,7 @@ const baseSchema = {
   health: { type: "number", default: 0, ...LIMITS.health },
   local: { type: "enum", default: "none", values: ["none", "nyc", "yonkers", "eit"] },
   localRate: { type: "number", default: 0, ...LIMITS.localRate },
+  year: TAX_YEAR_SCHEMA,
 } as const;
 
 /** The hub page also lets you pick a state; state pages have theirs fixed. */
@@ -167,6 +170,8 @@ function PaycheckView({
   const annualGross = v.basis === "annual" ? v.pay : v.pay * paychecks;
   const localOptions = state?.localTaxes ?? [];
   const local = localOptions.find((l) => l.id === v.local);
+  const year = Number(v.year) as TaxYear;
+  const stateRules = state ? stateRulesFor(state, year) : null;
 
   const valid =
     inRange(v.pay, LIMITS.pay) &&
@@ -183,6 +188,7 @@ function PaycheckView({
         state,
         localId: local?.id ?? null,
         localRate: v.localRate,
+        year,
       })
     : null;
 
@@ -192,7 +198,7 @@ function PaycheckView({
     { key: "ss", label: "Social Security", value: (a) => a.socialSecurity, deduction: true },
     { key: "medicare", label: "Medicare", value: (a) => a.medicare, deduction: true },
   ];
-  if (state?.incomeTax) {
+  if (state && stateRules?.incomeTax) {
     rows.push({
       key: "state",
       label: `${state.name} income tax`,
@@ -200,7 +206,7 @@ function PaycheckView({
       deduction: true,
     });
   }
-  state?.payrollTaxes.forEach((t, i) =>
+  stateRules?.payrollTaxes.forEach((t, i) =>
     rows.push({
       key: `payroll-${i}`,
       label: t.label,
@@ -229,7 +235,10 @@ function PaycheckView({
       onReset={onReset}
       inputs={
         <>
-          {statePicker}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {statePicker}
+            <TaxYearSelect value={v.year} onChange={(next) => onChange({ year: next })} />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Select
               label="Enter pay as"
@@ -319,7 +328,7 @@ function PaycheckView({
               detail={`${money(r.annual.takeHome)} a year over ${paychecks} paychecks`}
             />
             <DataTable
-              caption={`Paycheck breakdown, ${FEDERAL_TAX_YEAR}`}
+              caption={`Paycheck breakdown, ${year}`}
               rows={rows}
               rowKey={(row) => row.key}
               columns={[
@@ -362,12 +371,15 @@ function PaycheckView({
             <ul className="list-disc space-y-1 pl-4 text-xs leading-5 text-zinc-500">
               {r.k401Capped && (
                 <li>
-                  401(k) capped at the {FEDERAL_TAX_YEAR} limit of{" "}
-                  {formatCurrency(US_401K.electiveDeferralLimit, { decimals: 0 })} (under age 50).
+                  401(k) capped at the {year} limit of{" "}
+                  {formatCurrency(FEDERAL_BY_YEAR[year].k401Limit, { decimals: 0 })} (under age 50).
                 </li>
               )}
+              {state && stateRules && stateRules.year !== year && (
+                <li className="font-medium text-zinc-700">{stateYearNote(state.name, year)}</li>
+              )}
               {(
-                state?.notes ?? [
+                (state && (stateRules?.notes ?? state.notes)) ?? [
                   "Federal taxes only. Choose a state above to add state income and payroll taxes.",
                 ]
               ).map((note) => (

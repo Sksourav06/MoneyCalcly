@@ -256,7 +256,7 @@ export const tools: readonly Tool[] = [
     intro:
       "Enter your current salary and your raise as a percentage or a dollar amount to see your new salary and the difference per year, per month and per bi-weekly paycheck. Switch to after tax to see how much of the raise you keep.",
     methodology:
-      "New salary = current salary + raise, where a percentage raise is salary × percent. Monthly figures are yearly ÷ 12 and bi-weekly figures are yearly ÷ 26. After-tax mode runs the 2026 paycheck estimate (federal income tax, Social Security, Medicare and state tax for eight states) on the old and new salary and shows the difference.",
+      "New salary = current salary + raise, where a percentage raise is salary × percent. Monthly figures are yearly ÷ 12 and bi-weekly figures are yearly ÷ 26. After-tax mode runs the 2026 or 2027 paycheck estimate (federal income tax, Social Security, Medicare and state tax for eight states) on the old and new salary and shows the difference.",
     updated: "2026-12-24",
   },
   {
@@ -519,16 +519,16 @@ export const tools: readonly Tool[] = [
       "w-4",
       "withholding",
     ],
-    metaTitle: "Salary Paycheck Calculator 2026: US Take-Home Pay",
+    metaTitle: "Salary Paycheck Calculator 2026 & 2027: US Take-Home Pay",
     absoluteMetaTitle: true,
     description:
-      "Free salary and hourly paycheck calculator for 2026. Estimate U.S. take-home pay after federal tax, Social Security, Medicare and state tax in 8 states.",
+      "Free salary paycheck calculator for 2026 and 2027. Estimate U.S. take-home pay after federal tax, Social Security, Medicare and state tax in 8 states.",
     intro:
-      "Estimate 2026 take-home pay from a regular U.S. employee paycheck. Enter gross pay, pay frequency, filing status and pre-tax deductions. Choose a supported state to include state taxes or use the federal-only estimate.",
+      "Estimate 2026 or 2027 take-home pay from a regular U.S. employee paycheck. Enter gross pay, pay frequency, filing status and pre-tax deductions. Choose a supported state to include state taxes or use the federal-only estimate.",
     methodology:
-      "Estimates federal withholding for steady wages using 2026 IRS brackets and the standard deduction. It calculates employee Social Security and Medicare separately, then divides annual totals by the number of paychecks. Form W-4 adjustments can change actual withholding.",
+      "Estimates federal withholding for steady wages using the chosen year's IRS brackets and standard deduction. It calculates employee Social Security and Medicare separately, then divides annual totals by the number of paychecks. States without published 2027 tables keep their 2026 figures, with a note. Form W-4 adjustments can change actual withholding.",
     country: "US",
-    updated: "2026-12-05",
+    updated: "2026-12-24",
   },
 ];
 
@@ -538,14 +538,14 @@ export const tools: readonly Tool[] = [
  * the sitemap and scripts/indexnow.mjs can read it without importing the tax tables.
  */
 export const paycheckStates = [
-  { slug: "california", name: "California", updated: "2026-11-02" },
-  { slug: "texas", name: "Texas", updated: "2026-12-05" },
-  { slug: "florida", name: "Florida", updated: "2026-12-05" },
-  { slug: "new-york", name: "New York", updated: "2026-11-02" },
-  { slug: "pennsylvania", name: "Pennsylvania", updated: "2026-11-02" },
-  { slug: "illinois", name: "Illinois", updated: "2026-11-02" },
-  { slug: "ohio", name: "Ohio", updated: "2026-11-02" },
-  { slug: "georgia", name: "Georgia", updated: "2026-11-02" },
+  { slug: "california", name: "California", updated: "2026-12-24" },
+  { slug: "texas", name: "Texas", updated: "2026-12-24" },
+  { slug: "florida", name: "Florida", updated: "2026-12-24" },
+  { slug: "new-york", name: "New York", updated: "2026-12-24" },
+  { slug: "pennsylvania", name: "Pennsylvania", updated: "2026-12-24" },
+  { slug: "illinois", name: "Illinois", updated: "2026-12-24" },
+  { slug: "ohio", name: "Ohio", updated: "2026-12-24" },
+  { slug: "georgia", name: "Georgia", updated: "2026-12-24" },
 ] as const;
 
 export type PaycheckState = (typeof paycheckStates)[number];

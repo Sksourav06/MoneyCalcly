@@ -51,7 +51,12 @@ describe("paycheck states", () => {
       const { exports, body } = split(text);
 
       it("has a title ≤ 60 and a description of 110-155 characters", () => {
-        expect(`${s.name} Paycheck Calculator 2026 | ${SITE_NAME}`.length).toBeLessThanOrEqual(60);
+        // Same rule as the state page: 2027 only where the state's 2027 rules are in lib/data, and
+        // the site name dropped when it would pass 60 characters.
+        const verified2027 = Boolean(getUsState(s.slug)?.rules2027);
+        const title = `${s.name} Paycheck Calculator ${verified2027 ? "2026 & 2027" : "2026"}`;
+        const full = `${title} | ${SITE_NAME}`;
+        expect((full.length > 60 ? title : full).length).toBeLessThanOrEqual(60);
         const description = /export const description =\s*"([^"]+)"/.exec(exports)?.[1] ?? "";
         expect(description.length, description).toBeGreaterThanOrEqual(110);
         expect(description.length, description).toBeLessThanOrEqual(155);

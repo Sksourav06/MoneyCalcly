@@ -4,13 +4,14 @@ import { Suspense } from "react";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ResultCard } from "@/components/ui/ResultCard";
 import { Select } from "@/components/ui/Select";
-import { FEDERAL_TAX_YEAR, FILING_STATUSES, US_401K } from "@/lib/data/us-federal-tax";
+import { FEDERAL_BY_YEAR, FILING_STATUSES, type TaxYear } from "@/lib/data/us-federal-tax";
 import { getUsState, US_STATES } from "@/lib/data/us-states";
 import { calculateRaiseAfterTax } from "@/lib/formulas/raiseAfterTax";
 import { calculateRaise } from "@/lib/formulas/salary";
 import { formatCurrency, formatPercent } from "@/lib/utils/format";
 import { defaultValues, type ParamValues } from "@/lib/utils/searchParams";
 import { CalculatorShell, inRange, ResultPanel } from "./CalculatorShell";
+import { TAX_YEAR_SCHEMA, TaxYearSelect, stateYearNote } from "./TaxYear";
 import { useUrlState } from "./useUrlState";
 
 const LIMITS = {
@@ -29,6 +30,7 @@ const schema = {
   filing: { type: "enum", default: "single", values: ["single", "married", "head"] },
   state: { type: "enum", default: "none", values: ["none", ...US_STATES.map((s) => s.slug)] },
   k401: { type: "number", default: 0, ...LIMITS.k401 },
+  year: TAX_YEAR_SCHEMA,
 } as const;
 
 type Values = ParamValues<typeof schema>;
@@ -74,6 +76,7 @@ function RaiseCalculatorView({
   const { salary, raise, mode, tax, filing, k401 } = values;
   const afterTax = tax === "after";
   const state = values.state === "none" ? null : (getUsState(values.state) ?? null);
+  const year = Number(values.year) as TaxYear;
   const raiseLimits = mode === "percent" ? LIMITS.percent : LIMITS.amount;
   const valid =
     inRange(salary, LIMITS.salary) &&
@@ -89,6 +92,7 @@ function RaiseCalculatorView({
           filing,
           state,
           k401Percent: k401,
+          year,
         })
       : null;
 
@@ -141,12 +145,15 @@ function RaiseCalculatorView({
           />
           {afterTax && (
             <>
-              <Select
-                label="Filing status"
-                value={filing}
-                options={FILING_STATUSES}
-                onChange={(next) => onChange({ filing: next })}
-              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TaxYearSelect value={values.year} onChange={(next) => onChange({ year: next })} />
+                <Select
+                  label="Filing status"
+                  value={filing}
+                  options={FILING_STATUSES}
+                  onChange={(next) => onChange({ filing: next })}
+                />
+              </div>
               <Select
                 label="State"
                 value={values.state}
@@ -159,7 +166,7 @@ function RaiseCalculatorView({
                 decimals={1}
                 value={k401}
                 onChange={(v) => onChange({ k401: v })}
-                hint={`Percent of salary, on both salaries. Capped at the ${formatCurrency(US_401K.electiveDeferralLimit, { decimals: 0 })} limit.`}
+                hint={`Percent of salary, on both salaries. Capped at the ${year} limit of ${formatCurrency(FEDERAL_BY_YEAR[year].k401Limit, { decimals: 0 })}.`}
                 {...LIMITS.k401}
               />
             </>
@@ -263,7 +270,7 @@ function RaiseCalculatorView({
             </div>
             <p className="text-xs leading-5 text-zinc-500">
               {t
-                ? `Take-home uses ${FEDERAL_TAX_YEAR} federal${state ? ` and ${state.name}` : ""} withholding for a single job paid bi-weekly, with no local tax or health premium. "New monthly pay" above is gross.`
+                ? `Take-home uses ${year} federal${state ? ` and ${state.name}` : ""} withholding for a single job paid bi-weekly, with no local tax or health premium. "New monthly pay" above is gross.${state && t.after.stateYear !== year ? ` ${stateYearNote(state.name, year)}` : ""}`
                 : afterTax
                   ? "Enter a salary and raise that leave pay above $0 to see the after-tax increase."
                   : "Amounts are before taxes and deductions."}

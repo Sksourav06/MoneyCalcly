@@ -38,10 +38,13 @@ import { formatDate } from "@/lib/utils/format";
 
 interface StatePageConfig {
   guides: Record<string, () => Promise<StateGuide>>;
-  /** <title> without the site name; must stay ≤ 60 characters with it. */
-  metaTitle: (stateName: string) => string;
+  /**
+   * <title> without the site name. If adding the site name would pass 60 characters, the title is
+   * used on its own.
+   */
+  metaTitle: (state: UsState) => string;
   h1: (stateName: string) => string;
-  badge: string;
+  badge: (state: UsState) => string;
   disclaimer: string;
   calculator: (stateSlug: string) => ReactNode;
   sources: (state: UsState) => StateSource[];
@@ -56,15 +59,21 @@ interface StatePageConfig {
 const CONFIG: Record<string, StatePageConfig> = {
   [PAYCHECK_TOOL]: {
     guides: stateGuides,
-    metaTitle: (n) => `${n} Paycheck Calculator 2026`,
+    // 2027 goes in the title only for states whose 2027 withholding rules are published and in
+    // lib/data (rules2027); the others keep 2026.
+    metaTitle: (s) => `${s.name} Paycheck Calculator ${s.rules2027 ? "2026 & 2027" : "2026"}`,
     h1: (n) => `${n} Paycheck Calculator`,
-    badge: "Official 2026 tax tables",
+    badge: (s) => (s.rules2027 ? "Official 2026 and 2027 tax tables" : "Official 2026 tax tables"),
     disclaimer:
       "Results are estimates for educational purposes and are not financial or tax advice.",
     calculator: (slug) => <StatePaycheckCalculator stateSlug={slug} />,
-    sources: (s) => s.sources,
-    checked: (s) => s.lastChecked,
-    sourcesNote: "Federal figures: IRS Rev. Proc. 2025-32, SSA and IRS Topic 751.",
+    sources: (s) => [
+      ...s.sources,
+      ...(s.rules2027?.sources ?? []).filter((x) => !s.sources.some((y) => y.url === x.url)),
+    ],
+    checked: (s) => s.rules2027?.lastChecked ?? s.lastChecked,
+    sourcesNote:
+      "Federal figures: IRS Rev. Proc. 2025-32 (2026) and 2026-35 (2027), SSA and IRS Topic 751.",
     otherStates: (slug) =>
       STATE_PAGE_TOOLS[PAYCHECK_TOOL].map((s) => s.slug).filter((s) => s !== slug),
     otherStatesHeading: "Paycheck calculators for other states",
@@ -72,9 +81,9 @@ const CONFIG: Record<string, StatePageConfig> = {
   },
   [CAR_LOAN_TOOL]: {
     guides: carLoanGuides,
-    metaTitle: (n) => `${n} Car Loan Calculator with Tax`,
+    metaTitle: (s) => `${s.name} Car Loan Calculator with Tax`,
     h1: (n) => `${n} Car Loan Calculator`,
-    badge: "Official state tax rules",
+    badge: () => "Official state tax rules",
     disclaimer:
       "Results are estimates for educational purposes and are not financial or tax advice. Fees and dealer charges aren't included.",
     calculator: (slug) => <StateCarLoanCalculator stateSlug={slug} />,
@@ -119,9 +128,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool, config, entry } = found;
   const { description } = await config.guides[entry.slug]();
   const path = statePagePath(tool.slug, entry.slug);
-  const title = config.metaTitle(entry.name);
+  const state = getUsState(entry.slug);
+  if (!state) return NOT_FOUND_METADATA;
+  const title = config.metaTitle(state);
+  const fullTitle = `${title} | ${SITE_NAME}`;
   return {
-    title,
+    title: fullTitle.length > 60 ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     openGraph: pageOpenGraph(path, { title, description }),
@@ -186,7 +198,7 @@ export default async function StatePage({ params }: Props) {
           </li>
           <li className="flex items-center gap-1.5">
             <Icon name="beaker" className="size-4 text-accent" />
-            {config.badge}
+            {config.badge(state)}
           </li>
           <li className="flex items-center gap-1.5">
             <Icon name="lock" className="size-4 text-accent" />

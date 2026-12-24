@@ -32,6 +32,7 @@ import {
   salaryToHourly,
 } from "./formulas/salary";
 import { stampDuty, takeHomePay } from "./formulas/ukTax";
+import { calculatePaycheck } from "./formulas/paycheck";
 
 const guide = (slug: string) =>
   readFileSync(join(process.cwd(), "content/guides", `${slug}.mdx`), "utf8");
@@ -47,6 +48,31 @@ function expectInGuide(slug: string, ...figures: string[]) {
 }
 
 describe("guide worked examples match the calculators", () => {
+  it("paycheck 2026 and 2027", () => {
+    const example = (year: 2026 | 2027) =>
+      calculatePaycheck({
+        annualGross: 60_000,
+        frequency: "biweekly",
+        filing: "single",
+        k401Percent: 5,
+        healthPerPaycheck: 100,
+        state: null,
+        year,
+      })!;
+    const a = example(2026);
+    const b = example(2027);
+    expectInGuide(
+      "paycheck-calculator",
+      fmt(a.annual.takeHome),
+      fmt(a.perPaycheck.takeHome),
+      fmt(b.annual.federalIncomeTax, 0),
+      fmt(b.perPaycheck.federalIncomeTax),
+      fmt(b.annual.takeHome),
+      fmt(b.perPaycheck.takeHome),
+      `$${fmt(b.annual.takeHome - a.annual.takeHome, 0)} a year more`,
+    );
+  });
+
   it("loan", () => {
     expectInGuide(
       "loan-calculator",
