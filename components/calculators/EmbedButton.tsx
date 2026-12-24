@@ -2,14 +2,26 @@
 
 import { useId, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { embedSnippet } from "./embedSnippet";
+import { EMBED_CREDIT_TEXT, embedSnippet } from "./embedSnippet";
 
-/** "Embed this calculator": reveals a copyable iframe snippet for the /embed widget. */
-export function EmbedButton({ src, title }: { src: string; title: string }) {
+/**
+ * "Embed this calculator": reveals a copyable iframe snippet for the /embed widget, with an
+ * optional nofollow credit link to pageUrl (the tool's own page).
+ */
+export function EmbedButton({
+  src,
+  title,
+  pageUrl,
+}: {
+  src: string;
+  title: string;
+  pageUrl: string;
+}) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [credit, setCredit] = useState(true);
   const panelId = useId();
-  const snippet = embedSnippet(src, title);
+  const snippet = embedSnippet(src, title, credit ? pageUrl : undefined);
 
   async function copy() {
     try {
@@ -44,10 +56,19 @@ export function EmbedButton({ src, title }: { src: string; title: string }) {
         <p className="mt-1 text-sm text-zinc-600">
           Free to use. The widget has no ads and links back to this page.
         </p>
+        <label className="mt-3 flex items-center gap-2 text-sm text-zinc-700">
+          <input
+            type="checkbox"
+            checked={credit}
+            onChange={(e) => setCredit(e.target.checked)}
+            className="size-4 accent-accent"
+          />
+          Include a &ldquo;{EMBED_CREDIT_TEXT}&rdquo; link (optional, nofollow)
+        </label>
         <textarea
           id={`${panelId}-code`}
           readOnly
-          rows={5}
+          rows={6}
           value={snippet}
           onFocus={(e) => e.currentTarget.select()}
           className="mt-3 w-full resize-none rounded-lg border border-zinc-300 bg-white p-3 font-mono text-xs leading-5 text-zinc-800"

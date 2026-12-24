@@ -222,7 +222,11 @@ export default async function StatePage({ params }: Props) {
           {config.disclaimer}
         </p>
         {config.embed && (
-          <EmbedButton src={absoluteUrl(`/embed/${tool.slug}?state=${entry.slug}`)} title={name} />
+          <EmbedButton
+            src={absoluteUrl(`/embed/${tool.slug}?state=${entry.slug}`)}
+            title={name}
+            pageUrl={absoluteUrl(path)}
+          />
         )}
 
         {/* 4. Ad slot */}

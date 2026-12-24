@@ -132,7 +132,11 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
           <Icon name="info" className="mt-0.5 size-3.5 shrink-0" />
           Results are estimates for educational purposes and are not financial advice.
         </p>
-        <EmbedButton src={absoluteUrl(`/embed/${tool.slug}`)} title={tool.name} />
+        <EmbedButton
+          src={absoluteUrl(`/embed/${tool.slug}`)}
+          title={tool.name}
+          pageUrl={absoluteUrl(toolPath(tool))}
+        />
 
         {statePages.length > 0 && (
           <section aria-labelledby="by-state" className="mt-10">
