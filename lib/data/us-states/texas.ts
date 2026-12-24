@@ -9,6 +9,18 @@ export const texas: UsState = {
   abbr: "TX",
   incomeTax: null,
   payrollTaxes: [],
+  // Same in 2027: the constitutional ban above, and no state employee payroll tax.
+  rules2027: {
+    incomeTax: null,
+    payrollTaxes: [],
+    sources: [
+      {
+        label: "Texas Constitution, art. 8, sec. 24-a",
+        url: "https://statutes.capitol.texas.gov/docviewer/?docName=CN.8.24-a.htm",
+      },
+    ],
+    lastChecked: "2026-12-24",
+  },
   localTaxes: [],
   vehicleTax: {
     // Texas Comptroller, Motor Vehicle Sales and Use Tax: "6.25 percent of sales price, minus any

@@ -73,6 +73,21 @@ export interface UsState {
   notes: string[];
   sources: StateSource[];
   lastChecked: string;
+  /**
+   * Withholding rules for 2027, set only once the state has published them. The fields above are
+   * 2026; a state without an entry here keeps its 2026 figures in 2027 mode, with a label.
+   */
+  rules2027?: StateYearRules;
+}
+
+/** One year's state withholding rules and where they come from. */
+export interface StateYearRules {
+  incomeTax: StateIncomeTax | null;
+  payrollTaxes: StatePayrollTax[];
+  /** Notes for this year; the 2026 notes are used when left out. */
+  notes?: string[];
+  sources: StateSource[];
+  lastChecked: string;
 }
 
 /** How a state taxes a vehicle bought from a dealer (car loan state pages). */

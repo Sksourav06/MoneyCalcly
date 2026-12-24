@@ -1,19 +1,26 @@
 // US paycheck estimate: federal income tax, FICA, state income tax, state payroll taxes and an
 // optional local tax, annualized and split per paycheck. Pure functions, no formatting.
 //
-// Federal income tax uses the basic 2026 standard withholding schedule for steady wages. Other
-// Form W-4 entries and the final Form 1040 calculation are outside the model.
+// Federal income tax uses the basic standard withholding schedule of the chosen tax year (2026 or
+// 2027) for steady wages. Other Form W-4 entries and the final Form 1040 calculation are outside
+// the model. A state that hasn't published 2027 rules keeps its 2026 figures (see stateRulesFor).
 
 import {
-  FEDERAL_BRACKETS,
-  FEDERAL_STANDARD_DEDUCTION,
+  DEFAULT_TAX_YEAR,
+  FEDERAL_BY_YEAR,
   MEDICARE,
   SOCIAL_SECURITY,
-  US_401K,
   type FilingStatus,
   type MarginalBracket,
+  type TaxYear,
 } from "@/lib/data/us-federal-tax";
-import type { LocalTax, ScheduleRow, StateIncomeTax, UsState } from "@/lib/data/us-states/types";
+import type {
+  LocalTax,
+  ScheduleRow,
+  StateIncomeTax,
+  StateYearRules,
+  UsState,
+} from "@/lib/data/us-states/types";
 import { roundCents } from "./loan";
 
 export const PAY_FREQUENCIES = {
@@ -40,6 +47,8 @@ export interface PaycheckInput {
   localId?: string | null;
   /** Percent, for a local tax of kind "userRate" (e.g. 1 for 1%). */
   localRate?: number;
+  /** Tax year for federal and state figures. Default 2026. */
+  year?: TaxYear;
 }
 
 export interface PayrollTaxLine {
@@ -69,6 +78,24 @@ export interface PaycheckResult {
   k401Capped: boolean;
   federalTaxableIncome: number;
   stateWages: number;
+  year: TaxYear;
+  /** Year of the state figures used: 2026 when the state hasn't published the chosen year's. */
+  stateYear: TaxYear | null;
+}
+
+/**
+ * The state's withholding rules for a tax year. A state with no published 2027 rules falls back
+ * to its 2026 figures, and `year` says so.
+ */
+export function stateRulesFor(state: UsState, year: TaxYear): StateYearRules & { year: TaxYear } {
+  if (year === 2027 && state.rules2027) return { ...state.rules2027, year: 2027 };
+  return {
+    incomeTax: state.incomeTax,
+    payrollTaxes: state.payrollTaxes,
+    sources: state.sources,
+    lastChecked: state.lastChecked,
+    year: 2026,
+  };
 }
 
 /** Tax on `taxable` from marginal brackets (each rate applies above its `over`). */
@@ -93,15 +120,21 @@ export function scheduleTax(rows: ScheduleRow[], taxable: number): number {
 }
 
 /** Estimated annual federal withholding for steady wages and basic Form W-4 settings. */
-export function federalIncomeTax(wages: number, filing: FilingStatus): number {
-  const taxable = Math.max(0, wages - FEDERAL_STANDARD_DEDUCTION[filing]);
-  return roundCents(marginalTax(FEDERAL_BRACKETS[filing], taxable));
+export function federalIncomeTax(
+  wages: number,
+  filing: FilingStatus,
+  year: TaxYear = DEFAULT_TAX_YEAR,
+): number {
+  const { standardDeduction, brackets } = FEDERAL_BY_YEAR[year];
+  const taxable = Math.max(0, wages - standardDeduction[filing]);
+  return roundCents(marginalTax(brackets[filing], taxable));
 }
 
 /** Employee Social Security tax: 6.2% of wages up to the yearly wage base. */
-export function socialSecurityTax(ficaWages: number): number {
+export function socialSecurityTax(ficaWages: number, year: TaxYear = DEFAULT_TAX_YEAR): number {
   const wages = Math.max(0, ficaWages);
-  return roundCents(Math.min(wages, SOCIAL_SECURITY.wageBase) * SOCIAL_SECURITY.rate);
+  const wageBase = FEDERAL_BY_YEAR[year].socialSecurityWageBase;
+  return roundCents(Math.min(wages, wageBase) * SOCIAL_SECURITY.rate);
 }
 
 /** Employee Medicare tax: 1.45% of all wages plus 0.9% Additional Medicare Tax above $200,000. */
@@ -152,6 +185,8 @@ function localTax(
 
 export function isValidPaycheck(input: PaycheckInput): boolean {
   const { annualGross, k401Percent, healthPerPaycheck, frequency } = input;
+  const federalYear = FEDERAL_BY_YEAR[input.year ?? DEFAULT_TAX_YEAR];
+  if (!federalYear) return false;
   const paychecks = PAY_FREQUENCIES[frequency];
   return (
     Number.isFinite(annualGross) &&
@@ -164,7 +199,7 @@ export function isValidPaycheck(input: PaycheckInput): boolean {
     paychecks !== undefined &&
     // Pre-tax deductions can't exceed pay.
     healthPerPaycheck * paychecks +
-      Math.min(annualGross * (k401Percent / 100), US_401K.electiveDeferralLimit) <=
+      Math.min(annualGross * (k401Percent / 100), federalYear.k401Limit) <=
       annualGross
   );
 }
@@ -173,11 +208,13 @@ export function isValidPaycheck(input: PaycheckInput): boolean {
 export function calculatePaycheck(input: PaycheckInput): PaycheckResult | null {
   if (!isValidPaycheck(input)) return null;
   const { filing, state } = input;
+  const year = input.year ?? DEFAULT_TAX_YEAR;
+  const federalYear = FEDERAL_BY_YEAR[year];
   const paychecks = PAY_FREQUENCIES[input.frequency];
   const gross = roundCents(input.annualGross);
 
   const k401Wanted = roundCents((gross * input.k401Percent) / 100);
-  const k401 = Math.min(k401Wanted, US_401K.electiveDeferralLimit);
+  const k401 = Math.min(k401Wanted, federalYear.k401Limit);
   const health = roundCents(input.healthPerPaycheck * paychecks);
 
   // 401(k) deferrals reduce income-tax wages but not Social Security/Medicare wages; Section 125
@@ -185,21 +222,24 @@ export function calculatePaycheck(input: PaycheckInput): PaycheckResult | null {
   const federalWages = gross - k401 - health;
   const ficaWages = gross - health;
 
-  const federal = federalIncomeTax(federalWages, filing);
-  const socialSecurity = socialSecurityTax(ficaWages);
+  const federal = federalIncomeTax(federalWages, filing, year);
+  const socialSecurity = socialSecurityTax(ficaWages, year);
   const medicare = medicareTax(ficaWages);
 
   let stateWages = 0;
   let stateTax = 0;
   const payroll: PayrollTaxLine[] = [];
   let local = 0;
+  let stateYear: TaxYear | null = null;
   if (state) {
-    const rules = state.incomeTax;
+    const yearRules = stateRulesFor(state, year);
+    stateYear = yearRules.year;
+    const rules = yearRules.incomeTax;
     stateWages = rules
       ? gross - (rules.excludes401k ? k401 : 0) - (rules.excludesHealth ? health : 0)
       : ficaWages;
     stateTax = rules ? stateIncomeTax(rules, stateWages, filing) : 0;
-    for (const t of state.payrollTaxes) {
+    for (const t of yearRules.payrollTaxes) {
       const base = t.base === "gross" ? gross : ficaWages;
       const amount = Math.min(base * t.rate, t.annualCap ?? Infinity);
       payroll.push({ label: t.label, amount: roundCents(Math.max(0, amount)) });
@@ -238,8 +278,10 @@ export function calculatePaycheck(input: PaycheckInput): PaycheckResult | null {
     perPaycheck,
     paychecks,
     k401Capped: k401 < k401Wanted,
-    federalTaxableIncome: Math.max(0, federalWages - FEDERAL_STANDARD_DEDUCTION[filing]),
+    federalTaxableIncome: Math.max(0, federalWages - federalYear.standardDeduction[filing]),
     stateWages,
+    year,
+    stateYear,
   };
 }
 

@@ -20,6 +20,29 @@ export const pennsylvania: UsState = {
     excludesHealth: true,
   },
   payrollTaxes: [{ label: "PA unemployment (UC)", rate: 0.0007, base: "gross" }],
+  // 2027: personal income tax still 3.07% (PA Department of Revenue rates page, "2004 – Present");
+  // UC employee withholding still 0.07% with no wage cap (L&I Yearly Tax Highlights, calendar year
+  // 2027). Checked 2026-12-24.
+  rules2027: {
+    incomeTax: {
+      schedule: { single: FLAT, married: FLAT, head: FLAT },
+      deduction: { single: 0, married: 0, head: 0 },
+      excludes401k: false,
+      excludesHealth: true,
+    },
+    payrollTaxes: [{ label: "PA unemployment (UC)", rate: 0.0007, base: "gross" }],
+    sources: [
+      {
+        label: "PA Department of Revenue: personal income tax rates",
+        url: "https://www.pa.gov/agencies/revenue/resources/tax-rates/personal-income-tax-rates",
+      },
+      {
+        label: "PA Department of Labor & Industry: UC Yearly Tax Highlights (2027)",
+        url: "https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/yearly-tax-highlights",
+      },
+    ],
+    lastChecked: "2026-12-24",
+  },
   localTaxes: [{ id: "eit", label: "Local earned income tax", kind: "userRate", maxRate: 10 }],
   vehicleTax: {
     // PennDOT Form MV-4ST instructions: taxable amount = purchase price − trade-in; 6%, 7% for

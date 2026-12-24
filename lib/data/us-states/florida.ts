@@ -9,6 +9,18 @@ export const florida: UsState = {
   abbr: "FL",
   incomeTax: null,
   payrollTaxes: [],
+  // Same in 2027: the constitutional bar above, and no state employee payroll tax.
+  rules2027: {
+    incomeTax: null,
+    payrollTaxes: [],
+    sources: [
+      {
+        label: "The Florida Constitution (art. VII, sec. 5)",
+        url: "https://www.flsenate.gov/laws/constitution",
+      },
+    ],
+    lastChecked: "2026-12-24",
+  },
   localTaxes: [],
   vehicleTax: {
     // Florida Department of Revenue (Discretionary Sales Surtax brochure GT-800019 and page):

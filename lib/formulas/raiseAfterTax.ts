@@ -2,9 +2,10 @@
 // and the new salary, and the difference. Pure functions, no formatting.
 //
 // Assumes bi-weekly pay, no pre-tax health premium and no local tax; the 401(k) percentage
-// applies to both salaries. Federal and state figures are the 2026 ones in lib/data.
+// applies to both salaries. Federal and state figures are those of the chosen tax year in lib/data
+// (a state without published 2027 rules keeps its 2026 figures; the result's stateYear says so).
 
-import type { FilingStatus } from "@/lib/data/us-federal-tax";
+import type { FilingStatus, TaxYear } from "@/lib/data/us-federal-tax";
 import type { UsState } from "@/lib/data/us-states/types";
 import { calculatePaycheck, type PaycheckResult } from "./paycheck";
 import { calculateRaise, type RaiseMode, type RaiseResult } from "./salary";
@@ -20,6 +21,8 @@ export interface RaiseAfterTaxInput {
   state: UsState | null;
   /** Pre-tax 401(k) contribution as a percent of gross pay, on both salaries. */
   k401Percent: number;
+  /** Tax year for federal and state figures. Default 2026. */
+  year?: TaxYear;
 }
 
 /** Yearly change between the two salaries; positive means more. */
@@ -55,6 +58,7 @@ export function calculateRaiseAfterTax(input: RaiseAfterTaxInput): RaiseAfterTax
       k401Percent: input.k401Percent,
       healthPerPaycheck: 0,
       state: input.state,
+      year: input.year,
     });
   const before = paycheck(input.currentSalary);
   const after = paycheck(raise.newSalary);

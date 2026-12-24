@@ -423,3 +423,68 @@ describe("Georgia", () => {
     expect(run("georgia").annual.statePayrollTaxes).toEqual([]);
   });
 });
+
+describe("2027 tax year", () => {
+  const y = (slug: string | null, input: Partial<PaycheckInput> = {}) =>
+    run(slug, { year: 2027, ...input });
+
+  it("federal: 2027 standard deduction and brackets", () => {
+    // $60,000 − $16,600 = $43,400; $1,280 + 12% × ($43,400 − $12,800) = $4,952.
+    const r = y(null);
+    expect(r.annual.federalIncomeTax).toBe(4_952);
+    expect(r.federalTaxableIncome).toBe(43_400);
+    expect(r.year).toBe(2027);
+    expect(r.stateYear).toBeNull();
+  });
+
+  it("defaults to 2026 when no year is given", () => {
+    expect(run(null).annual.federalIncomeTax).toBe(5_020);
+    expect(run(null).year).toBe(2026);
+  });
+
+  it("Social Security stops at the 2027 wage base of $192,300", () => {
+    expect(y(null, { annualGross: 200_000 }).annual.socialSecurity).toBe(11_922.6);
+    expect(socialSecurityTax(200_000, 2027)).toBe(11_922.6);
+    expect(socialSecurityTax(200_000)).toBe(11_439);
+  });
+
+  it("caps 401(k) at the 2027 limit of $25,500", () => {
+    const r = y(null, { annualGross: 300_000, k401Percent: 10 });
+    expect(r.annual.k401).toBe(25_500);
+    expect(r.k401Capped).toBe(true);
+    expect(run(null, { annualGross: 300_000, k401Percent: 10 }).annual.k401).toBe(24_500);
+  });
+
+  it("California: 2027 Method B tables and 1.4% SDI", () => {
+    // $60,000 − $5,900 = $54,100; $1,162.42 + 6.6% × ($54,100 − $42,861) = $1,904.19; − $173.80.
+    const r = y("california");
+    expect(r.annual.stateIncomeTax).toBe(1_730.39);
+    expect(r.annual.statePayrollTaxes).toEqual([{ label: "CA SDI", amount: 840 }]);
+    expect(r.stateYear).toBe(2027);
+  });
+
+  it("California: no tax at or below the 2027 low-income exemption", () => {
+    expect(y("california", { annualGross: 19_528 }).annual.stateIncomeTax).toBe(0);
+  });
+
+  it("Illinois: 4.95% after the 2027 $3,025 allowance", () => {
+    expect(y("illinois").annual.stateIncomeTax).toBe(2_820.26);
+    expect(y("illinois", { filing: "married" }).annual.stateIncomeTax).toBe(2_670.53);
+  });
+
+  it("Pennsylvania: same 3.07% and 0.07% UC in 2027", () => {
+    const r = y("pennsylvania");
+    expect(r.annual.stateIncomeTax).toBe(1_842);
+    expect(r.stateYear).toBe(2027);
+  });
+
+  it("states without published 2027 rules keep their 2026 figures and say so", () => {
+    for (const slug of ["new-york", "ohio", "georgia"]) {
+      const r27 = y(slug);
+      const r26 = run(slug);
+      expect(r27.stateYear).toBe(2026);
+      expect(r27.annual.stateIncomeTax).toBe(r26.annual.stateIncomeTax);
+      expect(r27.annual.federalIncomeTax).toBe(4_952);
+    }
+  });
+});

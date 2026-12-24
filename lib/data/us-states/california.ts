@@ -61,6 +61,75 @@ export const california: UsState = {
     excludesHealth: true,
   },
   payrollTaxes: [{ label: "CA SDI", rate: 0.013, base: "grossLessHealth" }],
+  // 2027: EDD "California Withholding Schedules for 2027, Method B - Exact Calculation Method"
+  // (27methb.pdf), annual payroll period tables 1, 3, 4, 5, 6 and 7; SDI withholding rate 1.4% for
+  // 2027 (EDD "Rates and Withholding"). Same allowance assumptions as 2026. Checked 2026-12-24.
+  rules2027: {
+    incomeTax: {
+      schedule: {
+        single: [
+          { over: 0, rate: 0.011, base: 0 },
+          { over: 11_456, rate: 0.022, base: 126.02 },
+          { over: 27_157, rate: 0.044, base: 471.44 },
+          { over: 42_861, rate: 0.066, base: 1_162.42 },
+          { over: 59_498, rate: 0.088, base: 2_260.46 },
+          { over: 75_197, rate: 0.1023, base: 3_641.97 },
+          { over: 384_109, rate: 0.1133, base: 35_243.67 },
+          { over: 460_927, rate: 0.1243, base: 43_947.15 },
+          { over: 768_213, rate: 0.1353, base: 82_142.8 },
+          { over: 1_000_000, rate: 0.1463, base: 113_503.58 },
+        ],
+        married: [
+          { over: 0, rate: 0.011, base: 0 },
+          { over: 22_912, rate: 0.022, base: 252.03 },
+          { over: 54_314, rate: 0.044, base: 942.87 },
+          { over: 85_722, rate: 0.066, base: 2_324.82 },
+          { over: 118_996, rate: 0.088, base: 4_520.9 },
+          { over: 150_394, rate: 0.1023, base: 7_283.92 },
+          { over: 768_218, rate: 0.1133, base: 70_487.32 },
+          { over: 921_854, rate: 0.1243, base: 87_894.28 },
+          { over: 1_000_000, rate: 0.1353, base: 97_607.83 },
+          { over: 1_536_426, rate: 0.1463, base: 170_186.27 },
+        ],
+        head: [
+          { over: 0, rate: 0.011, base: 0 },
+          { over: 22_927, rate: 0.022, base: 252.2 },
+          { over: 54_316, rate: 0.044, base: 942.76 },
+          { over: 70_018, rate: 0.066, base: 1_633.65 },
+          { over: 86_654, rate: 0.088, base: 2_731.63 },
+          { over: 102_356, rate: 0.1023, base: 4_113.41 },
+          { over: 522_385, rate: 0.1133, base: 47_082.38 },
+          { over: 626_864, rate: 0.1243, base: 58_919.85 },
+          { over: 1_000_000, rate: 0.1353, base: 105_300.65 },
+          { over: 1_034_000, rate: 0.1463, base: 109_900.85 },
+        ],
+      },
+      // Table 3: single $5,900; married with 2+ allowances and head of household $11,800.
+      deduction: { single: 5_900, married: 11_800, head: 11_800 },
+      // Table 4: $173.80 per allowance, annual payroll period.
+      credit: { single: 173.8, married: 2 * 173.8, head: 173.8 },
+      // Table 1: single $19,528; married with 2+ allowances and head of household $39,056.
+      lowIncomeExemption: { single: 19_528, married: 39_056, head: 39_056 },
+      excludes401k: true,
+      excludesHealth: true,
+    },
+    payrollTaxes: [{ label: "CA SDI", rate: 0.014, base: "grossLessHealth" }],
+    notes: [
+      "California income tax uses the EDD 2027 Method B withholding schedules with 1 allowance (2 if married) on Form DE 4.",
+      "State Disability Insurance (SDI) is 1.4% of wages in 2027, with no yearly cap.",
+    ],
+    sources: [
+      {
+        label: "EDD: 2027 Withholding Schedules, Method B (PDF)",
+        url: "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf",
+      },
+      {
+        label: "EDD: Contribution Rates, Withholding Schedules (2027 SDI rate)",
+        url: "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/",
+      },
+    ],
+    lastChecked: "2026-12-24",
+  },
   localTaxes: [],
   vehicleTax: {
     // CDTFA rate table (effective October 1, 2026): combined rates 7.25% to 11.75%; Los Angeles

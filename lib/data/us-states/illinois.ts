@@ -18,6 +18,28 @@ export const illinois: UsState = {
     excludesHealth: true,
   },
   payrollTaxes: [],
+  // 2027: Booklet IL-700-T (R-12/26), "2027 Booklet IL-700-T": still 4.95%, Form IL-W-4 line 1
+  // allowance $3,025. Checked 2026-12-24.
+  rules2027: {
+    incomeTax: {
+      schedule: { single: FLAT, married: FLAT, head: FLAT },
+      deduction: { single: 3_025, married: 2 * 3_025, head: 3_025 },
+      excludes401k: true,
+      excludesHealth: true,
+    },
+    payrollTaxes: [],
+    notes: [
+      "Illinois withholds a flat 4.95% after a $3,025 allowance for you (and one for your spouse if married) on Form IL-W-4 in 2027.",
+      "Illinois has no state disability or family leave payroll tax for employees.",
+    ],
+    sources: [
+      {
+        label: "Illinois Department of Revenue: 2027 Booklet IL-700-T (PDF)",
+        url: "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/withholding/documents/currentyear/il-700-t.pdf",
+      },
+    ],
+    lastChecked: "2026-12-24",
+  },
   localTaxes: [],
   vehicleTax: {
     // IDOR PIO-101: general merchandise rate 6.25% plus locally imposed taxes (Tax Rate Finder).

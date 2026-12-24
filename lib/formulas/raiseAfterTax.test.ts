@@ -65,6 +65,19 @@ describe("calculateRaiseAfterTax", () => {
     expect(r.takeHomePerMonth).toBe(1_172.5);
   });
 
+  it("2027: $60,000 → $70,000 crosses the 22% bracket at $52,025 taxable", () => {
+    // Taxable $43,400 → $53,400: 12% × $8,625 + 22% × $1,375 = $1,337.50, plus 7.65% FICA $765.
+    const r = run({ year: 2027 });
+    expect(r.perYear.taxes).toBe(2_102.5);
+    expect(r.perYear.takeHome).toBe(7_897.5);
+    expect(r.after.year).toBe(2027);
+  });
+
+  it("2027 with a state on 2026 figures reports the state year", () => {
+    const r = run({ year: 2027, state: getUsState("georgia")! });
+    expect(r.after.stateYear).toBe(2026);
+  });
+
   it("returns null for invalid input", () => {
     expect(calculateRaiseAfterTax({ ...base(), currentSalary: 0 })).toBeNull();
     expect(calculateRaiseAfterTax({ ...base(), value: NaN })).toBeNull();
