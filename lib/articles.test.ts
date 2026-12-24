@@ -15,6 +15,8 @@ import {
 import { extraToPayOffIn } from "./formulas/mortgagePayoff";
 import { overpayment } from "./formulas/ukMortgageTools";
 import { calculatePaycheck } from "./formulas/paycheck";
+import { calculateCola } from "./formulas/cola";
+import { PART_B_PREMIUM } from "./data/us-social-security";
 import { SITE_NAME } from "./site";
 import { getCategory, getTool } from "./tools";
 
@@ -45,7 +47,9 @@ describe("guides (content/guides/articles)", () => {
     describe(a.slug, () => {
       it("has valid frontmatter", () => {
         expect(a.slug).toMatch(/^[a-z0-9-]+$/);
-        expect(`${a.title} | ${SITE_NAME}`.length).toBeLessThanOrEqual(70);
+        // The guide page drops the site name when the full title would pass 60 characters.
+        const full = `${a.title} | ${SITE_NAME}`;
+        expect((full.length > 60 ? a.title : full).length).toBeLessThanOrEqual(60);
         expect(a.description.length).toBeGreaterThanOrEqual(110);
         expect(a.description.length).toBeLessThanOrEqual(160);
         expect(a.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -314,6 +318,12 @@ describe("guide figures match the calculators", () => {
     expect(text).toContain(`$${fmt(max2027)}`);
     expect(text).toContain(`$${fmt(Math.round((max2027 - max2026) * 100) / 100)}`);
     expect(text).toContain(`$${fmt(Math.round(1_500 * (1 + cola)))}`);
+    const withPartB = calculateCola({ benefit: 2_000, partB: true })!;
+    expect(text).toContain(`**$${fmt(withPartB.checkBefore)}**`);
+    expect(text).toContain(`**$${fmt(withPartB.checkAfter)}**`);
+    expect(text).toContain(`**$${withPartB.checkIncrease}** a month`);
+    expect(text).toContain(`$${fmt(PART_B_PREMIUM[2027])}`);
+    expect(text).toContain(`$${fmt(PART_B_PREMIUM[2026])}`);
     expect(text).toContain(`$${fmt(80_000 * 0.062)}`);
     expect(text).toContain(`$${fmt(80_000 * 0.0145)}`);
   });
