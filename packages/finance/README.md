@@ -35,6 +35,8 @@ Exports include fixed-rate loan payments and schedules, mortgage estimates, loan
 
 See the [Node.js, React and Next.js integration guide](https://github.com/Sksourav06/MoneyCalcly/blob/master/docs/finance-integration.md) for examples, input validation and privacy considerations.
 
+See the [API reference and runnable CLI playground](https://github.com/Sksourav06/MoneyCalcly/blob/master/docs/finance-api-reference.md) for additional examples.
+
 ## Build
 
 From the repository root, run `npm ci` then `node scripts/build-finance-package.mjs`. The script prints the temporary tarball path and tests the installed package. No website source is modified.

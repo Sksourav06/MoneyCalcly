@@ -92,6 +92,15 @@ execFileSync(
   { cwd: consumer, stdio: "inherit" },
 );
 execFileSync(process.execPath, [join(consumer, "example.mjs")], { stdio: "inherit" });
+for (const name of ["playground.mjs", "scenarios.mjs"]) {
+  cpSync(join(root, "packages/finance", name), join(consumer, name));
+}
+execFileSync(process.execPath, [join(consumer, "scenarios.mjs")], { stdio: "inherit" });
+for (const mode of ["loan", "mortgage", "growth"]) {
+  execFileSync(process.execPath, [join(consumer, "playground.mjs"), mode, "1200", "0", "12"], {
+    stdio: "inherit",
+  });
+}
 if (process.env.FINANCE_TARBALL_PATH) {
   cpSync(tarball, resolve(process.env.FINANCE_TARBALL_PATH));
 }
