@@ -122,6 +122,28 @@ describe("paycheck worked examples match the formula", () => {
     });
   }
 
+  it("new-york 2027 paragraph", () => {
+    const base = {
+      annualGross: 90_000,
+      frequency: "biweekly" as const,
+      filing: "single" as const,
+      k401Percent: 0,
+      healthPerPaycheck: 0,
+      state: getUsState("new-york")!,
+      localId: "nyc",
+    };
+    const r26 = calculatePaycheck(base)!;
+    const r27 = calculatePaycheck({ ...base, year: 2027 })!;
+    const text = read("new-york");
+    expect(r27.stateYear).toBe(2027);
+    expect(text).toContain(fmt(r27.annual.stateIncomeTax));
+    expect(text).toContain(fmt(r26.annual.stateIncomeTax - r27.annual.stateIncomeTax));
+    expect(text).toContain(
+      fmt(r27.annual.statePayrollTaxes.find((p) => p.label === "NY Paid Family Leave")!.amount),
+    );
+    expect(r27.annual.localTax).toBe(r26.annual.localTax);
+  });
+
   it("hub guide example", () => {
     const r = calculatePaycheck({
       annualGross: 60_000,

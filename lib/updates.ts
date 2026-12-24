@@ -17,7 +17,7 @@ export const UPDATES: SiteUpdate[] = [
     date: "2026-12-24",
     title: "Paycheck and raise calculators now cover the 2027 tax year",
     summary:
-      "Choose 2026 or 2027 in the paycheck and raise calculators. 2027 uses the IRS's new brackets and standard deduction, the $192,300 Social Security wage base and the $25,500 401(k) limit, plus 2027 withholding for California, Illinois and Pennsylvania. States that haven't published 2027 tables yet keep their 2026 figures, and the result says so.",
+      "Choose 2026 or 2027 in the paycheck and raise calculators. 2027 uses the IRS's new brackets and standard deduction, the $192,300 Social Security wage base and the $25,500 401(k) limit, plus 2027 withholding for California, Illinois, New York and Pennsylvania. States that haven't published 2027 tables yet keep their 2026 figures, and the result says so.",
     links: [
       ["Paycheck calculator", "/salary/paycheck-calculator"],
       ["Raise calculator", "/salary/raise-calculator"],

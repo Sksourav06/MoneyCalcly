@@ -478,8 +478,24 @@ describe("2027 tax year", () => {
     expect(r.stateYear).toBe(2027);
   });
 
+  it("New York: 2027 NYS-50-T rates, PFL 0.452% up to $451.81", () => {
+    const r = y("new-york", { annualGross: 75_000 });
+    expect(r.stateYear).toBe(2027);
+    // taxable 67,600: 572 + (67,600 − 13,900) × 5.3%
+    expect(r.annual.stateIncomeTax).toBe(3_418.1);
+    expect(payroll(r, "NY Paid Family Leave")).toBe(339);
+    expect(payroll(r, "NY disability (SDI)")).toBe(31.2);
+    // married $150,000, 10% 401(k): taxable 127,050: 5,748 + (127,050 − 107,650) × 6.97%
+    const m = y("new-york", { annualGross: 150_000, filing: "married", k401Percent: 10 });
+    expect(m.annual.stateIncomeTax).toBe(7_100.18);
+    expect(payroll(m, "NY Paid Family Leave")).toBe(451.81);
+    // NYC and Yonkers are unchanged; Yonkers is 16.75% of the (lower) 2027 state tax
+    expect(y("new-york", { annualGross: 75_000, localId: "nyc" }).annual.localTax).toBe(2_661);
+    expect(y("new-york", { annualGross: 75_000, localId: "yonkers" }).annual.localTax).toBe(572.53);
+  });
+
   it("states without published 2027 rules keep their 2026 figures and say so", () => {
-    for (const slug of ["new-york", "ohio", "georgia"]) {
+    for (const slug of ["ohio", "georgia"]) {
       const r27 = y(slug);
       const r26 = run(slug);
       expect(r27.stateYear).toBe(2026);
