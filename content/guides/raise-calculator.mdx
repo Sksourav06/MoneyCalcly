@@ -1,3 +1,5 @@
+import { RaiseMonthlyGain, RaiseTakeHomeTable } from "@/components/guides/RaiseTables";
+
 export const faqs = [
   {
     question: "How do I calculate a raise percentage?",
@@ -17,7 +19,7 @@ export const faqs = [
   {
     question: "Why is my take-home pay increase smaller than the raise?",
     answer:
-      "The raise is gross pay. Income tax, payroll taxes and percentage-based deductions such as retirement contributions all rise with it, so your take-home increase will be smaller than the figures shown here.",
+      "The raise is gross pay. Federal and state income tax, Social Security, Medicare and percentage-based deductions such as 401(k) contributions all rise with it, so less of it reaches your bank account. Set Show the increase to After tax to see the take-home increase for your filing status and state.",
   },
   {
     question: "Can I use this for a pay cut?",
@@ -35,8 +37,10 @@ export const faqs = [
 
 1. **Current annual salary**: your gross yearly pay before tax.
 2. **Raise**: enter it as a percentage or switch to dollars. Switching keeps the same raise and converts the number for you.
+3. **Show the increase**: leave it on **Before tax** for the gross figures, or choose **After tax** to see what reaches your paycheck.
+4. **After tax only**: pick your filing status, your state (or federal only) and any pre-tax 401(k) percentage.
 
-You'll see your new salary and exactly how much more you'll earn per year, per month and per bi-weekly paycheck, along with your new monthly and bi-weekly pay.
+You'll see your new salary and how much more you'll earn per year, per month and per bi-weekly paycheck. In after-tax mode you also see the take-home increase next to the gross one, and how much goes to extra taxes and 401(k) savings.
 
 ## How a raise is calculated
 
@@ -63,6 +67,18 @@ You'll see your new salary and exactly how much more you'll earn per year, per m
 </Callout>
 
 A raise of **$2,500** on the same salary is about **4.17%**, which gives a new salary of $62,500.
+
+## How much of a raise do you keep after taxes?
+
+Your take-home pay rises by the raise minus the extra tax on it. The extra dollars are taxed at your **marginal rate**: your top federal bracket, plus 7.65% for Social Security and Medicare, plus any state income tax. That's why the after-tax mode works out your paycheck twice, once at the old salary and once at the new one, and shows the difference.
+
+<RaiseTakeHomeTable />
+
+Click a figure to open the calculator with that salary and raise, then add your own filing status, state and 401(k).
+
+## How much more a month is a $20k raise?
+
+A $20,000 raise adds **$1,666.67 a month** before tax ($20,000 ÷ 12). After federal income tax, Social Security and Medicare, a single filer in a state with no income tax keeps about <RaiseMonthlyGain salary={50000} raise={20000} /> a month starting from a $50,000 salary, or <RaiseMonthlyGain salary={75000} raise={20000} /> a month from $75,000. The amount is smaller at higher salaries because more of the raise falls in a higher tax bracket. State income tax and a 401(k) contribution lower it further; choose your state in the calculator to see your own figure.
 
 ## Raises compound over a career
 
@@ -117,4 +133,4 @@ A raise is a good moment to lock in better habits before your spending rises to 
 
 ## What this calculator doesn't include
 
-All amounts are gross pay. Income tax, payroll taxes and deductions such as retirement contributions or health insurance reduce what reaches your bank account, and some of them rise with your salary. The calculator also doesn't include bonuses, equity or changes to benefits. If you're paid twice a month rather than every two weeks, divide the yearly increase by 24 for your per-paycheck figure.
+Before-tax mode shows gross pay only. After-tax mode uses the same 2026 withholding estimate as our [paycheck calculator](/salary/paycheck-calculator): one job paid bi-weekly, the standard deduction, no local income tax and no health insurance premium, for the eight states we cover or federal tax only. Your real withholding can differ with Form W-4 entries, other income or a second job. The calculator also doesn't include bonuses, equity or changes to benefits. If you're paid twice a month rather than every two weeks, divide the yearly increase by 24 for your per-paycheck figure.

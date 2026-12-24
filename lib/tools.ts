@@ -247,16 +247,17 @@ export const tools: readonly Tool[] = [
     slug: "raise-calculator",
     category: "salary",
     name: "Raise Calculator",
-    short: "Your new salary after a percentage raise",
-    keywords: ["pay rise", "salary increase", "promotion"],
-    metaTitle: "Raise Calculator: New Salary After Raise",
+    heading: "Pay Raise Calculator",
+    short: "Your new salary after a raise, before or after tax",
+    keywords: ["pay rise", "salary increase", "promotion", "after tax", "take home"],
+    metaTitle: "Pay Raise Calculator After Taxes",
     description:
-      "Work out your new salary after a raise by percentage or dollar amount, and see how much more you'll earn per year, month and paycheck.",
+      "Work out your new salary after a raise and how much more you take home after federal and state tax, per year, month and bi-weekly paycheck.",
     intro:
-      "Enter your current salary and your raise as a percentage or a dollar amount to see your new salary and the difference per year, per month and per bi-weekly paycheck.",
+      "Enter your current salary and your raise as a percentage or a dollar amount to see your new salary and the difference per year, per month and per bi-weekly paycheck. Switch to after tax to see how much of the raise you keep.",
     methodology:
-      "New salary = current salary + raise, where a percentage raise is salary × percent. Monthly figures are yearly ÷ 12 and bi-weekly figures are yearly ÷ 26. Amounts are before tax and deductions.",
-    updated: "2026-11-01",
+      "New salary = current salary + raise, where a percentage raise is salary × percent. Monthly figures are yearly ÷ 12 and bi-weekly figures are yearly ÷ 26. After-tax mode runs the 2026 paycheck estimate (federal income tax, Social Security, Medicare and state tax for eight states) on the old and new salary and shows the difference.",
+    updated: "2026-12-24",
   },
   {
     slug: "credit-card-payoff-calculator",
