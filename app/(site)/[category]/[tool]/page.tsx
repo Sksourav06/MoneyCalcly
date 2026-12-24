@@ -11,10 +11,12 @@ import { TableOfContents } from "@/components/layout/TableOfContents";
 import { RelatedGuides } from "@/components/guides/ArticleParts";
 import { RelatedCalculators } from "@/components/layout/RelatedCalculators";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
+import { authorJsonLd, Byline, publisherJsonLd, SourceList } from "@/components/layout/Credibility";
 import { Icon } from "@/components/ui/Icon";
 import { guides } from "@/content/guides";
 import { articlesForTool } from "@/lib/articles";
-import { absoluteUrl, pageOpenGraph, SITE_NAME, NOT_FOUND_METADATA } from "@/lib/site";
+import { absoluteUrl, pageOpenGraph, NOT_FOUND_METADATA, SITE_OWNER } from "@/lib/site";
+import { SOURCES_CHECKED, TOOL_SOURCES } from "@/lib/toolSources";
 import {
   categoryPath,
   getCategory,
@@ -66,6 +68,8 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
   const { default: Guide, faqs } = await loadGuide();
   const statePages = STATE_PAGE_TOOLS[tool.slug] ?? [];
   const updated = formatDate(tool.updated);
+  const sources = TOOL_SOURCES[tool.slug] ?? [];
+  const heading = tool.heading ?? tool.name;
 
   const crumbs = [
     { name: category.name, href: categoryPath(category.slug) },
@@ -79,7 +83,7 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
           {
             "@context": "https://schema.org",
             "@type": "WebApplication",
-            name: tool.name,
+            name: heading,
             url: absoluteUrl(toolPath(tool)),
             description: tool.description,
             applicationCategory: "FinanceApplication",
@@ -88,7 +92,9 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
             isAccessibleForFree: true,
             dateModified: tool.updated,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-            publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+            author: authorJsonLd,
+            publisher: publisherJsonLd,
+            citation: sources.map((s) => s.url),
           },
           faqJsonLd(faqs),
           breadcrumbJsonLd(crumbs),
@@ -96,8 +102,11 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
       />
 
       {/* 1. Breadcrumb + 2. H1 and intro */}
-      <PageHero crumbs={crumbs} title={tool.heading ?? tool.name} description={tool.intro}>
+      <PageHero crumbs={crumbs} title={heading} description={tool.intro}>
         <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">
+          <li>
+            <Byline />
+          </li>
           <li className="flex items-center gap-1.5">
             <Icon name="calendar" className="size-4 text-accent" />
             Updated <time dateTime={tool.updated}>{updated}</time>
@@ -174,8 +183,25 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
                 How we calculate
               </p>
               <p className="mt-2 text-zinc-600">{tool.methodology}</p>
+              {sources.length > 0 && (
+                <>
+                  <p className="mt-4 font-semibold text-zinc-900">Official sources</p>
+                  <SourceList sources={sources} />
+                </>
+              )}
               <p className="mt-3 text-xs text-zinc-500">
-                Updated <time dateTime={tool.updated}>{updated}</time>.{" "}
+                By{" "}
+                <Link href="/about" className="font-medium text-accent hover:underline">
+                  {SITE_OWNER.name}
+                </Link>
+                . Updated <time dateTime={tool.updated}>{updated}</time>
+                {sources.length > 0 && (
+                  <>
+                    ; source links checked{" "}
+                    <time dateTime={SOURCES_CHECKED}>{formatDate(SOURCES_CHECKED)}</time>
+                  </>
+                )}
+                .{" "}
                 <Link href="/about" className="font-medium text-accent hover:underline">
                   Our process
                 </Link>

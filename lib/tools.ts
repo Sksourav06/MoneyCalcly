@@ -272,7 +272,7 @@ export const tools: readonly Tool[] = [
       "Enter your card balance and APR, then either a fixed monthly payment to see when you'll be debt-free, or a number of months to see the payment you need. If a payment can't keep up with the interest, the calculator tells you.",
     methodology:
       "Each month, the estimate charges one-twelfth of the annual rate on the remaining balance, rounded to the cent. It assumes a fixed APR and no new purchases or fees. Issuers may calculate interest daily.",
-    updated: "2026-12-24"
+    updated: "2026-12-24",
   },
   {
     slug: "debt-snowball-calculator",
@@ -417,7 +417,8 @@ export const tools: readonly Tool[] = [
       "how much will my mortgage cost",
       "mortgage payments",
     ],
-    metaTitle: "How Much Will My Mortgage Cost? (UK)",
+    metaTitle: "UK Mortgage Calculator: Monthly Repayments & Stamp Duty",
+    absoluteMetaTitle: true,
     description:
       "How much will my mortgage cost? Work out UK monthly repayments, total interest and LTV, with payments for £30k to £300k and a Stamp Duty estimate.",
     intro:
@@ -425,7 +426,7 @@ export const tools: readonly Tool[] = [
     methodology:
       "Repayment mortgages use the standard fixed-rate formula with monthly payments; interest-only payments are the loan × rate ÷ 12. Stamp Duty uses the 2026/27 residential rates from gov.uk (checked 1 November 2026) for a main home, without surcharges.",
     country: "UK",
-    updated: "2026-11-03",
+    updated: "2026-12-24",
   },
   {
     slug: "first-time-buyer-mortgage-calculator-uk",

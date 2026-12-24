@@ -12,13 +12,15 @@ import { TableOfContents } from "@/components/layout/TableOfContents";
 import { RelatedGuides } from "@/components/guides/ArticleParts";
 import { RelatedCalculators } from "@/components/layout/RelatedCalculators";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
+import { authorJsonLd, Byline, publisherJsonLd, SourceList } from "@/components/layout/Credibility";
 import { Icon } from "@/components/ui/Icon";
 import { carLoanGuides } from "@/content/car-loan";
 import { stateGuides, type StateGuide } from "@/content/paycheck";
 import { getUsState, type UsState } from "@/lib/data/us-states";
 import type { StateSource } from "@/lib/data/us-states/types";
 import { articlesForTool } from "@/lib/articles";
-import { absoluteUrl, NOT_FOUND_METADATA, pageOpenGraph, SITE_NAME } from "@/lib/site";
+import { absoluteUrl, NOT_FOUND_METADATA, pageOpenGraph, SITE_NAME, SITE_OWNER } from "@/lib/site";
+import { FEDERAL_PAYCHECK_SOURCES } from "@/lib/toolSources";
 import {
   CAR_LOAN_TOOL,
   carLoanStates,
@@ -67,13 +69,12 @@ const CONFIG: Record<string, StatePageConfig> = {
     disclaimer:
       "Results are estimates for educational purposes and are not financial or tax advice.",
     calculator: (slug) => <StatePaycheckCalculator stateSlug={slug} />,
-    sources: (s) => [
-      ...s.sources,
-      ...(s.rules2027?.sources ?? []).filter((x) => !s.sources.some((y) => y.url === x.url)),
-    ],
+    sources: (s) => {
+      const all = [...s.sources, ...(s.rules2027?.sources ?? []), ...FEDERAL_PAYCHECK_SOURCES];
+      return all.filter((x, i) => all.findIndex((y) => y.url === x.url) === i);
+    },
     checked: (s) => s.rules2027?.lastChecked ?? s.lastChecked,
-    sourcesNote:
-      "Federal figures: IRS Rev. Proc. 2025-32 (2026) and 2026-35 (2027), SSA and IRS Topic 751.",
+    sourcesNote: "State sources first, then the federal ones.",
     otherStates: (slug) =>
       STATE_PAGE_TOOLS[PAYCHECK_TOOL].map((s) => s.slug).filter((s) => s !== slug),
     otherStatesHeading: "Paycheck calculators for other states",
@@ -155,6 +156,7 @@ export default async function StatePage({ params }: Props) {
   const path = statePagePath(tool.slug, entry.slug);
   const name = config.h1(entry.name);
   const checked = config.checked(state);
+  const sources = config.sources(state);
 
   const crumbs = [
     { name: category.name, href: categoryPath(category.slug) },
@@ -182,7 +184,9 @@ export default async function StatePage({ params }: Props) {
             isAccessibleForFree: true,
             dateModified: entry.updated,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-            publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+            author: authorJsonLd,
+            publisher: publisherJsonLd,
+            citation: sources.map((s) => s.url),
           },
           faqJsonLd(faqs),
           breadcrumbJsonLd(crumbs),
@@ -192,6 +196,9 @@ export default async function StatePage({ params }: Props) {
       {/* 1. Breadcrumb + 2. H1 and intro */}
       <PageHero crumbs={crumbs} title={name} description={intro}>
         <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">
+          <li>
+            <Byline />
+          </li>
           <li className="flex items-center gap-1.5">
             <Icon name="calendar" className="size-4 text-accent" />
             Updated <time dateTime={entry.updated}>{updated}</time>
@@ -242,23 +249,13 @@ export default async function StatePage({ params }: Props) {
                 <Icon name="beaker" className="size-4 text-accent" />
                 Sources
               </p>
-              <ul className="mt-2 space-y-2">
-                {config.sources(state).map((s) => (
-                  <li key={s.url}>
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-accent hover:underline"
-                    >
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <SourceList sources={sources} />
               <p className="mt-3 text-xs text-zinc-500">
-                {config.sourcesNote} Last checked{" "}
-                <time dateTime={checked}>{formatDate(checked)}</time>.{" "}
+                {config.sourcesNote} By{" "}
+                <Link href="/about" className="font-medium text-accent hover:underline">
+                  {SITE_OWNER.name}
+                </Link>
+                . Last checked <time dateTime={checked}>{formatDate(checked)}</time>.{" "}
                 <Link href="/about" className="font-medium text-accent hover:underline">
                   Our process
                 </Link>

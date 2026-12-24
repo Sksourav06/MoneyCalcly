@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { AuthorBox, CalculatorCta } from "@/components/guides/ArticleParts";
 import { PageHero } from "@/components/layout/PageHero";
 import { TableOfContents } from "@/components/layout/TableOfContents";
+import { authorJsonLd, Byline, publisherJsonLd } from "@/components/layout/Credibility";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
 import { articleContent } from "@/content/guides/articles";
 import { articlePath, getArticle, getArticles, GUIDES_PATH } from "@/lib/articles";
-import { absoluteUrl, NOT_FOUND_METADATA, pageOpenGraph, SITE_NAME, SITE_OWNER } from "@/lib/site";
+import { absoluteUrl, NOT_FOUND_METADATA, pageOpenGraph, SITE_NAME } from "@/lib/site";
 import { formatDate } from "@/lib/utils/format";
 
 export function generateStaticParams() {
@@ -62,13 +63,8 @@ export default async function ArticlePage({ params }: PageProps<"/guides/[slug]"
             datePublished: article.date,
             dateModified: article.updated,
             image: absoluteUrl("/opengraph-image"),
-            author: { "@type": "Person", name: SITE_OWNER.name, url: absoluteUrl("/about") },
-            publisher: {
-              "@type": "Organization",
-              name: SITE_NAME,
-              url: absoluteUrl("/"),
-              logo: { "@type": "ImageObject", url: absoluteUrl("/icon.png") },
-            },
+            author: authorJsonLd,
+            publisher: publisherJsonLd,
           },
           breadcrumbJsonLd(crumbs),
         ]}
@@ -79,7 +75,7 @@ export default async function ArticlePage({ params }: PageProps<"/guides/[slug]"
             <Icon name="calendar" className="size-4 text-accent" />
             Last updated <time dateTime={article.updated}>{formatDate(article.updated)}</time>
           </span>
-          <span>By {SITE_OWNER.name}</span>
+          <Byline />
         </p>
       </PageHero>
       <div className="container-page py-12">
