@@ -18,3 +18,16 @@ For the 6% case, the independent ledger used integer cents. Monthly interest in 
 Regression fixtures are in [loanPayoff.test.ts](../lib/formulas/loanPayoff.test.ts). The [readiness report](production-readiness-report.md) records browser and release evidence.
 
 The browser downloaded 48 scheduled rows and 37 accelerated rows. Final installments were $469.76 and $328.79 respectively, both leaving $0.00. At month 12, the keyboard-accessible chart, server-rendered year-one schedule rows and CSVs agreed on $15,439.53 scheduled and $13,144.30 accelerated. With a first payment on January 31, 2030, the browser displayed December 31, 2033 and January 31, 2033 as the two payoff dates.
+
+## Worked example: check a payoff schedule by hand
+
+Use the synthetic `sample` in [loanPayoff.test.ts](../lib/formulas/loanPayoff.test.ts): $1,000 outstanding, 12% annual interest, a fixed $510 monthly payment and no extras, lump sum or fee. Under the monthly model above, the rate is 12% ÷ 12 = 1%. Work in cents and round each month's interest to the nearest cent before splitting the payment.
+
+| Month | Opening balance | Interest (1%) | Payment | Principal paid | Closing balance |
+| ----- | --------------: | ------------: | ------: | -------------: | --------------: |
+| 1     |       $1,000.00 |        $10.00 | $510.00 |        $500.00 |         $500.00 |
+| 2     |         $500.00 |         $5.00 | $505.00 |        $500.00 |           $0.00 |
+
+In month 1, $510 − $10 leaves $500 for principal, so the next month starts at $1,000 − $500 = $500. In month 2, only $500 + $5 is due. Cap the payment at $505 to avoid collecting $5 too much. The two payments total $1,015, exactly $1,000 of principal plus $15 of interest.
+
+To check rounding, use the three-month, 0% fixture. Dividing 10,000 cents by 3 gives a regular payment of 3,333 cents. The first two payments leave 6,667 and then 3,334 cents outstanding. The last payment clears that balance: $33.33 + $33.33 + $33.34 = $100.00.
